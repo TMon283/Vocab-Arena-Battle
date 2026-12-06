@@ -22,6 +22,8 @@ dependencies {
     // Gradle-native BOM import: no separate dependency-management plugin needed.
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation("org.springframework.boot:spring-boot-starter")
+    // ADR-001 / SAD §11: REST API (M3.7 solo practice)
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     // ADR-016: plain JDBC + Flyway migrations on PostgreSQL
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-flyway")

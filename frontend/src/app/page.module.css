@@ -17,3 +17,18 @@
   font-size: 1.125rem;
   line-height: 1.6;
 }
+
+.cta {
+  justify-self: center;
+  padding: 0.9rem 1.5rem;
+  border-radius: 0.75rem;
+  background: #ffd166;
+  color: #10122a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta:focus-visible {
+  outline: 3px solid #f4f5ff;
+  outline-offset: 3px;
+}

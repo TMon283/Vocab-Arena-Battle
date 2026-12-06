@@ -374,7 +374,7 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 | M3.6 | Battle engine chạy với dữ liệu thật; **toàn bộ test M2 vẫn xanh** | M3.5 |
 | M3.7 | Solo practice API + UI + danh sách ôn tập | M3.5, M1b |
 
-> **Trạng thái 2026-12-06:** ✅ M3.5 bộ tạo câu hỏi. ✅ ADR-005/009/016 đã duyệt. 🟡 M3.2–M3.4 đã viết code: PostgreSQL bằng Docker/Testcontainers, Flyway V1, nạp CSV khi khởi động, dữ liệu mẫu nháp (DRAFT) cho animals/food, [[CONTENT_GUIDE]]. ✅ `gradlew test` trên máy owner: 67/67 xanh (22:30). ⏳ Chờ owner duyệt nghĩa tiếng Việt. Chưa làm: M3.7 (cần M1b frontend).
+> **Trạng thái 2026-12-06:** ✅ M3.5 bộ tạo câu hỏi. ✅ ADR-005/009/016 đã duyệt. 🟡 M3.2–M3.4 đã viết code: PostgreSQL bằng Docker/Testcontainers, Flyway V1, nạp CSV khi khởi động, dữ liệu mẫu nháp (DRAFT) cho animals/food, [[CONTENT_GUIDE]]. ✅ `gradlew test` trên máy owner: 67/67 xanh (22:30). ⏳ Chờ owner duyệt nghĩa tiếng Việt. ✅ M3.7 luyện tập một mình: API REST ([[PRACTICE_API]]) + trang `/practice` (chọn chủ đề/cấp độ/chiều dịch → 10 câu do server chấm → danh sách từ cần ôn). Frontend 8/8 test xanh trong cloud; backend +11 test (7 thuần xanh trong cloud, 4 HTTP chờ chạy `gradlew test`).
 
 **Skills:** TDD; Figma (`figma-generate-design`) và `frontend-design` cho màn practice.
 

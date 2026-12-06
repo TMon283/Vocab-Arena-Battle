@@ -14,3 +14,13 @@ Requires Node.js 22. On Windows PowerShell, use `npm.cmd` if `npm` is blocked by
 | `npm.cmd run build`                   | Production build                                       |
 
 Rules from the SAD that apply here: the quiz UI is DOM/React (Phaser only draws the arena, M7), `lang="vi"`, and reduced motion is respected (`globals.css`).
+
+## Running with the backend
+
+`/api/*` is forwarded to the backend at `BACKEND_URL` (default `http://localhost:8080`, see `next.config.ts`). Start the database and the backend first:
+
+```powershell
+docker compose --env-file .env -f infra/docker-compose.yml up -d   # from the repository root
+cd backend; $env:DB_PASSWORD="<same as .env>"; .\gradlew.bat bootRun
+cd ..\frontend; npm.cmd run dev    # http://localhost:3000/practice
+```

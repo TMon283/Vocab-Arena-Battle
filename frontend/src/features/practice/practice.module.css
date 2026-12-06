@@ -1,0 +1,117 @@
+.panel {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+}
+
+.field select {
+  font: inherit;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.radio {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-right: 1.5rem;
+  font-weight: 400;
+}
+
+.progress {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.prompt {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3rem);
+  text-align: center;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.option,
+.primary,
+.actions button {
+  font: inherit;
+  min-height: 3.5rem; /* large touch targets for mobile */
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 2px solid #5a5f9e;
+  background: #1c1f45;
+  color: inherit;
+  cursor: pointer;
+}
+
+.option:focus-visible,
+.primary:focus-visible,
+.actions button:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.right {
+  border-color: #2ec27e;
+  background: #134b33;
+}
+
+.wrong {
+  border-color: #e5484d;
+  background: #4f1a1d;
+}
+
+.primary {
+  background: #ffd166;
+  color: #10122a;
+  border-color: #ffd166;
+  font-weight: 700;
+}
+
+.feedback {
+  min-height: 1.5rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #4f1a1d;
+}
+
+.score {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.review {
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

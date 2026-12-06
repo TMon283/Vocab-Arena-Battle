@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -7,6 +8,9 @@ export default function Home() {
       <p className={styles.tagline}>
         Đấu trường học từ vựng tiếng Anh: trả lời đúng để nhân vật của bạn tung chiêu.
       </p>
+      <Link className={styles.cta} href="/practice">
+        Luyện tập một mình
+      </Link>
     </main>
   );
 }

@@ -16,4 +16,12 @@ describe("Home page", () => {
 
     expect(screen.getByText(/học từ vựng tiếng Anh/i)).toBeTruthy();
   });
+
+  it("links to solo practice", () => {
+    render(<Home />);
+
+    expect(screen.getByRole("link", { name: "Luyện tập một mình" }).getAttribute("href")).toBe(
+      "/practice",
+    );
+  });
 });

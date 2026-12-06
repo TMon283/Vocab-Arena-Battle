@@ -1,6 +1,7 @@
 package com.vocabarena.vocabulary.jdbc;
 
 import com.vocabarena.vocabulary.CefrLevel;
+import com.vocabarena.vocabulary.VocabularyBucket;
 import com.vocabarena.vocabulary.VocabularyItem;
 import com.vocabarena.vocabulary.VocabularyRecord;
 import java.util.List;
@@ -55,6 +56,21 @@ public class VocabularyRepository {
                         List.of((String[]) rs.getArray("meanings_vi").getArray()),
                         CefrLevel.valueOf(rs.getString("cefr_level")),
                         rs.getString("topic")))
+                .list();
+    }
+
+    /** Topic × level groups with at least {@code minWords} published words (smaller groups cannot fill a quiz). */
+    public List<VocabularyBucket> findPlayableBuckets(int minWords) {
+        return jdbc.sql("""
+                        SELECT topic, cefr_level, count(*) AS words FROM vocabulary_items
+                        WHERE status = 'PUBLISHED'
+                        GROUP BY topic, cefr_level
+                        HAVING count(*) >= :min
+                        ORDER BY topic, cefr_level
+                        """)
+                .param("min", minWords)
+                .query((rs, row) -> new VocabularyBucket(rs.getString("topic"),
+                        CefrLevel.valueOf(rs.getString("cefr_level")), rs.getInt("words")))
                 .list();
     }
 }

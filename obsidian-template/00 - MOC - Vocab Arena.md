@@ -35,6 +35,7 @@ updated: 2026-12-06
 - Architecture: [[SYSTEM_ANALYSIS_AND_DESIGN#7. Proposed System Architecture|SAD §7]] and [[PROJECT_DISCOVERY_REPORT#9. Recommended Architecture|Discovery §9]]
 - Data Model: [[SYSTEM_ANALYSIS_AND_DESIGN#8. Data Model|SAD §8]]
 - Battle State Machine: [[SYSTEM_ANALYSIS_AND_DESIGN#9. Battle State Machine|SAD §9]]
+- Solo practice API v1: [[PRACTICE_API]]
 - Realtime Protocol: [[SYSTEM_ANALYSIS_AND_DESIGN#10. Realtime Protocol|SAD §10]] (pending [[ADR-011-realtime-event-contract|ADR-011]])
 - QA and Test Strategy: [[SYSTEM_ANALYSIS_AND_DESIGN#15. Testing Strategy|SAD §15]]
 - M2 Battle domain tests: [[M2_BATTLE_DOMAIN_TESTS|M2 — test coverage & AC mapping]]
@@ -60,3 +61,4 @@ updated: 2026-12-06
 | 2026-12-06 | Owner run: 67/67 tests green (M2 + M3, PostgreSQL via Testcontainers) | Claude |
 | 2026-12-06 | M1b frontend skeleton (Next.js 16.5, Vitest, CSS Modules) + CI file (infra/ci/ci.yml, to copy to .github/workflows) + ADR-017 | Claude |
 | 2026-12-06 | Vocabulary extended and approved by owner: animals A1 20 published; food A1 38 + A2 24 published; animals A2/B1 draft | Claude |
+| 2026-12-06 | M3.7 solo practice: REST API + /practice page + docs/api/PRACTICE_API.md | Claude |

@@ -34,3 +34,5 @@ Versions come from the Spring Boot BOM. The exact artifact names are checked aga
 **Accepted by the owner on 2026-12-06.**
 
 **As implemented (M3):** `spring-boot-starter-jdbc`, `spring-boot-starter-flyway` (Spring Boot 4 needs this starter, `flyway-core` alone is not auto-configured), `flyway-database-postgresql`, `postgresql`; tests: `spring-boot-testcontainers`, `org.testcontainers:testcontainers-postgresql` (Testcontainers 2.x).
+
+**M3.7 addition:** `spring-boot-starter-webmvc` (the Spring Boot 4 name of the web starter). It is the REST layer already approved in ADR-001 and SAD §11, so no separate ADR was needed.
