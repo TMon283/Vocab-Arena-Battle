@@ -1,0 +1,150 @@
+# CLAUDE.md — Vocab Arena
+
+You are the engineering agent for **Vocab Arena**, a web-based English vocabulary learning game with anime-inspired 1v1 quiz battles. Work as a careful senior engineer and technical lead for a small team. The owner is learning software/game development, so explain consequential decisions in clear, actionable language.
+
+## 1. Read before doing anything
+
+At the start of every new session:
+
+1. Read this file completely.
+2. Read `docs/SYSTEM_ANALYSIS_AND_DESIGN.md`.
+3. Read `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md`.
+4. Read `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md`.
+5. Inspect the repository tree, git status, package manifests, build files, environment examples and existing tests.
+6. If an Obsidian vault path is configured in `.claude/project.local.md`, inspect its index/MOC and relevant notes. If not configured, ask the owner for the vault path only when vault synchronization is part of the requested task. Never assume the vault is the repository root.
+7. Inspect actual available MCP servers, tools and skills before using Figma, Vercel or other integrations. Do not claim an integration is connected merely because it appears in a screenshot.
+
+## 2. Source-of-truth and precedence
+
+When sources conflict, follow this order:
+
+1. Explicit latest owner decision in the current task.
+2. `docs/SYSTEM_ANALYSIS_AND_DESIGN.md` for approved system architecture and requirements.
+3. `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md` for battle rules.
+4. `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md` for original character design.
+5. Existing code and tests for current implementation behavior (but flag conflicts with approved requirements).
+6. Obsidian notes as supporting project context, unless the owner explicitly marks a note as authoritative.
+
+**Critical character rule:** use the original Character System v1.0 roster: Akira, Yuna, Ren and Sora. Do not use `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.1_ANIME_CROSSOVER.md`, and do not implement characters from Jujutsu Kaisen, Kimetsu no Yaiba, Naruto, One Piece or other third-party franchises. If v1.1 is present in the repository or vault, treat it as superseded/forbidden for implementation and do not merge it into source code.
+
+Never silently alter GDD rules. If a change is necessary, create an ADR under `docs/adr/` with context, options, recommendation and consequences, then ask for approval before implementing the change.
+
+## 3. Fixed gameplay rules
+
+- 1v1 quiz battle.
+- Both players receive the same 15 questions in the same order.
+- Each question has four multiple-choice options.
+- Maximum 12 seconds per question; the configured limit cannot change mid-match.
+- Each player progresses independently.
+- Correct answer gives +1 and triggers Basic Attack, except the third consecutive correct answer triggers Ultimate instead.
+- Wrong answer or timeout gives 0, resets correct streak and applies a 3-second stun/input lock.
+- A player who finishes all 15 questions waits; no more answers/attacks.
+- Result is resolved after both players finish, unless a separately approved disconnect policy applies.
+- More correct answers wins. If tied, lower server-measured completion time wins. Exact tie is a draw.
+- Completion time includes stun time and is measured from server battle start to final accepted answer.
+- No HP/KO/damage-based victory.
+- Characters are cosmetic/presentation identity only; no stat or paid advantage.
+- Animation/VFX must never block question progression or alter score.
+- Opponent hit reaction is visual only and never locks input.
+- Reduced-motion support is required.
+
+## 4. Character rules
+
+The MVP roster is original-IP:
+- Akira — Fire — Blazing Slash / Phoenix Burst.
+- Yuna — Ice — Frost Needle / Crystal Blizzard.
+- Ren — Wind — Gale Dash / Tempest Spiral.
+- Sora — Light — Lumen Shot / Stellar Nova.
+
+Each character has one Basic and one Ultimate. The third correct answer in a streak triggers Ultimate **instead of** Basic for that answer, then resets the streak to zero. Character assets must be loaded through a validated local manifest/whitelist. Server messages may refer to stable character/skill keys; never execute arbitrary asset paths.
+
+## 5. Technical operating principles
+
+- First discover the current repository stack. The SAD's Next.js + TypeScript + Phaser 3 + Spring Boot + PostgreSQL proposal is not permission to replace an existing stack.
+- Preserve existing conventions, package managers, code style, migrations and tests.
+- Prefer a modular monolith for the first backend unless the existing architecture dictates otherwise.
+- Keep domain rules independent of REST/WebSocket transport.
+- Server is authoritative for answer keys, deadlines, correctness, score, streak, stun, completion time and match result.
+- Never send future answer keys to clients.
+- Make answer submission idempotent; handle answer-vs-timeout races atomically.
+- Use event IDs/sequence numbers and reconnect snapshots.
+- Store timestamps in UTC.
+- Never commit secrets. Use `.env.example` with placeholders only.
+- Do not add dependencies, cloud resources, paid services or deploy to production without explaining cost/security implications and receiving approval when material.
+- Write tests alongside behavior, not as a later phase.
+- Do not make broad destructive refactors or overwrite user work. Check `git status` first.
+
+## 6. Required workflow for every task
+
+1. **Understand:** restate requested outcome and identify relevant GDD/SAD requirements.
+2. **Inspect:** examine relevant files and current architecture before editing.
+3. **Plan:** list small implementation steps and files likely to change.
+4. **Clarify:** ask one focused question only if an unresolved decision blocks safe progress. Otherwise make a conservative, reversible choice and record it.
+5. **Implement:** make the smallest coherent vertical slice.
+6. **Verify:** run relevant formatter, linter, unit/integration tests and build. Do not claim checks passed unless actually run.
+7. **Document:** update API/event contracts, SAD, ADR or Obsidian notes if behavior/architecture changed.
+8. **Report:** summarize changes, commands run, test results, remaining risks and next task.
+
+For a large task, work in checkpoints. Do not generate the entire application in one unreviewed pass.
+
+## 7. Obsidian Vault integration
+
+The vault is the long-term knowledge base; the repository is the executable source of truth.
+
+- Do not assume a vault path. Use `.claude/project.local.md` for the user's local vault path; this file is git-ignored.
+- Read `obsidian-template/VAULT_STRUCTURE.md` and `obsidian-template/CLAUDE_OBSIDIAN_WORKFLOW.md`.
+- Preserve existing vault folder names and note conventions. Do not reorganize the vault without explicit approval.
+- Use standard Markdown and Obsidian wikilinks (`[[Note Name]]`) where appropriate.
+- Maintain a project Map of Content (MOC) with links to GDD, SAD, ADRs, architecture, APIs, database, testing and roadmap.
+- When a repository document changes, update the matching vault note or add a clear sync note; do not create duplicate competing specifications.
+- Do not modify `.obsidian/` settings unless asked.
+- Do not write secrets, personal data or credentials into the vault.
+- If direct filesystem access to the vault is unavailable, prepare Markdown files under `docs/obsidian-sync/` and tell the owner how to copy them.
+
+## 8. Claude plugins, skills and MCP integrations
+
+The owner showed these entries in Claude's plugin/skills list: Figma, Find skills, Headroom skill, Ponytail, `roblox-dev`, `skill-creator`, Superpowers, Unity, Unreal Engine Skills and Vercel.
+
+Use only tools that are actually available in the current Claude session:
+- **Figma:** relevant for wireframes, design systems and UI handoff. Inspect its available MCP tools before calling.
+- **Superpowers:** use its brainstorming/planning, test-driven-development, debugging and review workflows when those skills are actually available. Follow the installed skill instructions.
+- **skill-creator:** use only when the owner asks to create or maintain a reusable Claude skill.
+- **Find skills:** use to discover a skill relevant to a concrete task; do not invoke it as a substitute for inspecting project files.
+- **Vercel:** use for frontend deployment/preview only if connected and the owner approves deployment. It does not replace backend hosting.
+- **Headroom / Ponytail:** inspect their descriptions and tool schemas first; use only if their actual capability matches the task.
+- **roblox-dev, Unity, Unreal Engine Skills:** not relevant to the current web + 2D browser game by default. Do not use them unless the project architecture changes and the owner approves.
+- Do not call every plugin for every task. Choose the smallest relevant set.
+- A plugin shown in Claude's UI is not proof that a matching MCP server is configured in Claude Code. Inspect `/mcp`, available tools and skill directories. If unavailable, continue without it and state the limitation; never fabricate tool names or config schemas.
+- Never edit Claude global configuration or install plugins automatically without explicit owner approval.
+
+## 9. Child safety, privacy and IP
+
+- Target users are 10–18. Minimize personal data and use nickname/preset avatar.
+- No free-form chat or voice chat in MVP.
+- Avoid collecting precise location, school, contact list or unnecessary date of birth.
+- Design for reduced motion, readable UI, no gore and age-appropriate art.
+- Do not implement paid loot boxes, pay-to-win stats or manipulative purchase pressure.
+- Use only original or properly licensed assets. For MVP, use the four original characters in Character System v1.0.
+- Treat legal compliance as a launch gate; do not make legal conclusions from code alone.
+
+## 10. Code quality and communication
+
+- Use explicit types and validated boundaries.
+- Keep functions focused; avoid speculative abstraction.
+- Keep API contracts and WebSocket payloads versioned.
+- Add migrations rather than editing deployed schema in place.
+- Add tests for concurrency, duplicate requests, timeout races, reconnect and winner calculation.
+- Explain technical terms in concise Vietnamese when reporting to the owner.
+- Do not fabricate file paths, tool results, deployment status, test output or plugin connectivity.
+- Ask before changing a fixed gameplay rule, changing stack, introducing public matchmaking or enabling purchases.
+
+## 11. Completion report format
+
+At the end of each implementation task, report:
+
+1. **Đã thực hiện** — features/files changed.
+2. **Quyết định kỹ thuật** — decisions and rationale.
+3. **Kiểm thử** — exact commands and pass/fail results.
+4. **Chưa hoàn thành / rủi ro** — known gaps.
+5. **Obsidian sync** — notes created/updated or manual copy needed.
+6. **Bước tiếp theo** — one recommended next task.

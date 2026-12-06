@@ -1,0 +1,49 @@
+---
+type: moc
+project: Vocab Arena
+status: active
+updated: 2026-12-06
+---
+
+# Vocab Arena — Map of Content
+
+> **Source of truth:** this folder is both the Git repository and the vault (ADR-013, amended). `docs/` holds the single copy of every project document. Update this MOC after adding or renaming project notes.
+
+## Product & System Design
+- [[SYSTEM_ANALYSIS_AND_DESIGN|Vocab Arena — System Analysis and Design (SAD v1.2)]]
+- [[PROJECT_DISCOVERY_REPORT|Vocab Arena — Project Discovery Report (Phase 0)]]
+
+## Game Design
+- [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0|Vocab Arena — Battle System v1.0]] *(approved)*
+- [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0|Vocab Arena — Character System v1.0]] *(Akira · Yuna · Ren · Sora; v1.1 Anime Crossover is excluded)*
+
+## Architecture Decisions
+- [[ADR_INDEX|Vocab Arena — Architecture Decision Records]]
+  - [[ADR-001-technology-stack|ADR-001 Technology stack]] ✅
+  - [[ADR-010-question-timer-start|ADR-010 Question timer start]] ✅
+  - [[ADR-011-realtime-event-contract|ADR-011 Realtime event contract]] 🟡
+  - [[ADR-012-completion-time-end-point|ADR-012 Completion time end point]] ✅
+  - [[ADR-013-repository-and-vault-separation|ADR-013 Repository & vault (repo = vault folder)]] ✅
+  - [[ADR-014-implementation-order|ADR-014 Implementation order]] ✅
+  - [[ADR-015-claude-tooling-policy|ADR-015 Claude tooling policy]] ✅
+
+## Engineering
+- Architecture: [[SYSTEM_ANALYSIS_AND_DESIGN#7. Proposed System Architecture|SAD §7]] and [[PROJECT_DISCOVERY_REPORT#9. Recommended Architecture|Discovery §9]]
+- Data Model: [[SYSTEM_ANALYSIS_AND_DESIGN#8. Data Model|SAD §8]]
+- Battle State Machine: [[SYSTEM_ANALYSIS_AND_DESIGN#9. Battle State Machine|SAD §9]]
+- Realtime Protocol: [[SYSTEM_ANALYSIS_AND_DESIGN#10. Realtime Protocol|SAD §10]] (pending [[ADR-011-realtime-event-contract|ADR-011]])
+- QA and Test Strategy: [[SYSTEM_ANALYSIS_AND_DESIGN#15. Testing Strategy|SAD §15]]
+
+## Planning
+- Roadmap M0–M9: [[PROJECT_DISCOVERY_REPORT#10. Prioritized Implementation Roadmap|Discovery §10]]
+
+## Working with Claude
+- [[CLAUDE|CLAUDE.md — agent instructions]]
+- [[CLAUDE_OBSIDIAN_WORKFLOW|Claude + Obsidian workflow]]
+- [[VAULT_STRUCTURE|Vault structure proposal]]
+
+## Sync log
+| Date | Notes updated | By |
+|---|---|---|
+| 2026-12-06 | SAD → v1.1; ADR-001, 010–015 and ADR_INDEX created in `docs/adr/`; Discovery Report finalized; MOC links repaired | Claude |
+| 2026-12-06 | ADR-010 accepted; ADR-013 amended (repo = vault); SAD v1.2; Discovery Report v2.1; `git init`; backend skeleton (M1a) | Claude |
