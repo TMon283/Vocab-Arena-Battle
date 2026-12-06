@@ -346,6 +346,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 | M2.12 | Review: `superpowers:requesting-code-review` + `ponytail:ponytail-review`; chạy Graphify sau khi đẩy repo lên GitHub nếu bạn muốn | M2.11 |
 
 **Kết quả cuối M2:** `./gradlew test` xanh và báo cáo độ phủ theo từng luật. Domain không import Spring, DB hay WebSocket.
+
+> **Trạng thái 2026-12-06:** M2.1–M2.11 đã code xong theo TDD; 40 test xanh trong sandbox cloud (dùng bản thay thế JUnit tạm). Xem [[M2_BATTLE_DOMAIN_TESTS]]. ⏳ Chờ owner chạy `.\gradlew.bat test` để xác nhận chính thức, sau đó làm M2.12 (review).
 **Skills:** `superpowers:test-driven-development` (bắt buộc), `superpowers:systematic-debugging`, `superpowers:writing-plans` (lập kế hoạch chi tiết M2 trước khi code), `superpowers:verification-before-completion`.
 
 ### M1b — Frontend skeleton & CI *(song song hoặc ngay sau M2)*

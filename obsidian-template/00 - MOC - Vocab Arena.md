@@ -33,6 +33,7 @@ updated: 2026-12-06
 - Battle State Machine: [[SYSTEM_ANALYSIS_AND_DESIGN#9. Battle State Machine|SAD §9]]
 - Realtime Protocol: [[SYSTEM_ANALYSIS_AND_DESIGN#10. Realtime Protocol|SAD §10]] (pending [[ADR-011-realtime-event-contract|ADR-011]])
 - QA and Test Strategy: [[SYSTEM_ANALYSIS_AND_DESIGN#15. Testing Strategy|SAD §15]]
+- M2 Battle domain tests: [[M2_BATTLE_DOMAIN_TESTS|M2 — test coverage & AC mapping]]
 
 ## Planning
 - Roadmap M0–M9: [[PROJECT_DISCOVERY_REPORT#10. Prioritized Implementation Roadmap|Discovery §10]]
@@ -47,3 +48,4 @@ updated: 2026-12-06
 |---|---|---|
 | 2026-12-06 | SAD → v1.1; ADR-001, 010–015 and ADR_INDEX created in `docs/adr/`; Discovery Report finalized; MOC links repaired | Claude |
 | 2026-12-06 | ADR-010 accepted; ADR-013 amended (repo = vault); SAD v1.2; Discovery Report v2.1; `git init`; backend skeleton (M1a) | Claude |
+| 2026-12-06 | M2 battle domain (pure Java, 40 tests) + `docs/testing/M2_BATTLE_DOMAIN_TESTS.md` | Claude |
