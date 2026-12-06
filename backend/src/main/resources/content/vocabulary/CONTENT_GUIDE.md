@@ -41,4 +41,19 @@ Vietnamese meanings and topic assignments: written by the Vocab Arena project.
 
 ## Seed status (2026-12-06)
 
-`animals.csv` (18 × A1, 3 × A2) and `food.csv` (24 × A1, 3 × A2) are **AI-drafted, status DRAFT, awaiting owner review**. Levels were checked against CEFR-J v1.5. Words left out: *noodle* (not in CEFR-J), *giraffe* (B1), *goat* (B2). The A2 groups have only 3 words each, so they are not playable yet.
+The owner extended both files and **approved them for publishing on 2026-12-06**. The meanings were AI-drafted and the owner approved the files as a whole, not row by row; a later row-by-row skim is still recommended. Levels were checked against CEFR-J v1.5.
+
+| Topic | A1 | A2 | B1 |
+|---|---|---|---|
+| animals | 20 — PUBLISHED | 4 — DRAFT (needs ≥ 15) | 12 — DRAFT (needs ≥ 15) |
+| food | 38 — PUBLISHED | 24 — PUBLISHED | — |
+
+- CEFR-J lists very few animals at A2. That group stays DRAFT until enough words exist; adding B1 animals needs 3 more words.
+- Left out on purpose:
+  - *noodle* (not in CEFR-J), *giraffe* (B1), *goat* (B2);
+  - *bat* (animal or sports bat), *fly* (mainly a verb in CEFR-J);
+  - *hamburger* (same word as *burger*), *meal* (too general next to breakfast/lunch/dinner).
+- Shared meanings declared on both words, so they never appear as wrong options for each other:
+  - cookie/biscuit → "bánh quy";
+  - burger/sandwich → "bánh mì kẹp";
+  - bread/sandwich → "bánh mì".

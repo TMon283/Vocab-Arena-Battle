@@ -1,22 +1,37 @@
 id,english,meanings,cefr,topic,status
-animals-cat,cat,con mèo|mèo,A1,animals,DRAFT
-animals-dog,dog,con chó|chó,A1,animals,DRAFT
-animals-bird,bird,con chim|chim,A1,animals,DRAFT
-animals-fish,fish,con cá|cá,A1,animals,DRAFT
-animals-horse,horse,con ngựa|ngựa,A1,animals,DRAFT
-animals-cow,cow,con bò|bò,A1,animals,DRAFT
-animals-pig,pig,con lợn|con heo|lợn|heo,A1,animals,DRAFT
-animals-rabbit,rabbit,con thỏ|thỏ,A1,animals,DRAFT
-animals-mouse,mouse,con chuột|chuột,A1,animals,DRAFT
-animals-lion,lion,con sư tử|sư tử,A1,animals,DRAFT
-animals-tiger,tiger,con hổ|con cọp|hổ|cọp,A1,animals,DRAFT
-animals-monkey,monkey,con khỉ|khỉ,A1,animals,DRAFT
-animals-bear,bear,con gấu|gấu,A1,animals,DRAFT
-animals-sheep,sheep,con cừu|cừu,A1,animals,DRAFT
-animals-frog,frog,con ếch|ếch,A1,animals,DRAFT
-animals-snake,snake,con rắn|rắn,A1,animals,DRAFT
-animals-butterfly,butterfly,con bướm|bướm,A1,animals,DRAFT
-animals-chicken,chicken,con gà|gà,A1,animals,DRAFT
+animals-cat,cat,con mèo|mèo,A1,animals,PUBLISHED
+animals-dog,dog,con chó|chó,A1,animals,PUBLISHED
+animals-bird,bird,con chim|chim,A1,animals,PUBLISHED
+animals-fish,fish,con cá|cá,A1,animals,PUBLISHED
+animals-horse,horse,con ngựa|ngựa,A1,animals,PUBLISHED
+animals-cow,cow,con bò|bò,A1,animals,PUBLISHED
+animals-pig,pig,con lợn|con heo|lợn|heo,A1,animals,PUBLISHED
+animals-rabbit,rabbit,con thỏ|thỏ,A1,animals,PUBLISHED
+animals-mouse,mouse,con chuột|chuột,A1,animals,PUBLISHED
+animals-lion,lion,con sư tử|sư tử,A1,animals,PUBLISHED
+animals-tiger,tiger,con hổ|con cọp|hổ|cọp,A1,animals,PUBLISHED
+animals-monkey,monkey,con khỉ|khỉ,A1,animals,PUBLISHED
+animals-bear,bear,con gấu|gấu,A1,animals,PUBLISHED
+animals-sheep,sheep,con cừu|cừu,A1,animals,PUBLISHED
+animals-frog,frog,con ếch|ếch,A1,animals,PUBLISHED
+animals-snake,snake,con rắn|rắn,A1,animals,PUBLISHED
+animals-butterfly,butterfly,con bướm|bướm,A1,animals,PUBLISHED
+animals-chicken,chicken,con gà|gà,A1,animals,PUBLISHED
+animals-bee,bee,con ong|ong,A1,animals,PUBLISHED
+animals-pet,pet,thú cưng|vật nuôi,A1,animals,PUBLISHED
 animals-duck,duck,con vịt|vịt,A2,animals,DRAFT
 animals-elephant,elephant,con voi|voi,A2,animals,DRAFT
 animals-insect,insect,côn trùng|sâu bọ,A2,animals,DRAFT
+animals-dinosaur,dinosaur,khủng long|con khủng long,A2,animals,DRAFT
+animals-ant,ant,con kiến|kiến,B1,animals,DRAFT
+animals-camel,camel,con lạc đà|lạc đà,B1,animals,DRAFT
+animals-dolphin,dolphin,cá heo|con cá heo,B1,animals,DRAFT
+animals-kitten,kitten,mèo con|con mèo con,B1,animals,DRAFT
+animals-puppy,puppy,chó con|cún con,B1,animals,DRAFT
+animals-parrot,parrot,con vẹt|vẹt,B1,animals,DRAFT
+animals-spider,spider,con nhện|nhện,B1,animals,DRAFT
+animals-whale,whale,cá voi|con cá voi,B1,animals,DRAFT
+animals-turtle,turtle,con rùa|rùa,B1,animals,DRAFT
+animals-lamb,lamb,cừu non|cừu con,B1,animals,DRAFT
+animals-bull,bull,bò đực|con bò đực,B1,animals,DRAFT
+animals-mosquito,mosquito,con muỗi|muỗi,B1,animals,DRAFT

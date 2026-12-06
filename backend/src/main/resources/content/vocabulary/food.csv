@@ -1,28 +1,63 @@
 id,english,meanings,cefr,topic,status
-food-apple,apple,quả táo|trái táo|táo,A1,food,DRAFT
-food-banana,banana,quả chuối|trái chuối|chuối,A1,food,DRAFT
-food-bread,bread,bánh mì,A1,food,DRAFT
-food-rice,rice,cơm|gạo,A1,food,DRAFT
-food-egg,egg,quả trứng|trứng,A1,food,DRAFT
-food-milk,milk,sữa,A1,food,DRAFT
-food-cake,cake,bánh ngọt|bánh kem,A1,food,DRAFT
-food-orange,orange,quả cam|trái cam|cam,A1,food,DRAFT
-food-tea,tea,trà|chè,A1,food,DRAFT
-food-coffee,coffee,cà phê,A1,food,DRAFT
-food-juice,juice,nước ép|nước trái cây,A1,food,DRAFT
-food-cheese,cheese,phô mai|pho mát,A1,food,DRAFT
-food-meat,meat,thịt,A1,food,DRAFT
-food-soup,soup,món súp|súp|canh,A1,food,DRAFT
-food-sandwich,sandwich,bánh mì kẹp|bánh sandwich|bánh mì,A1,food,DRAFT
-food-pizza,pizza,bánh pizza|pizza,A1,food,DRAFT
-food-candy,candy,kẹo,A1,food,DRAFT
-food-cookie,cookie,bánh quy,A1,food,DRAFT
-food-vegetable,vegetable,rau|rau củ,A1,food,DRAFT
-food-potato,potato,khoai tây,A1,food,DRAFT
-food-tomato,tomato,quả cà chua|cà chua,A1,food,DRAFT
-food-butter,butter,bơ,A1,food,DRAFT
-food-sugar,sugar,đường,A1,food,DRAFT
-food-fruit,fruit,trái cây|hoa quả,A1,food,DRAFT
-food-carrot,carrot,cà rốt,A2,food,DRAFT
-food-salt,salt,muối,A2,food,DRAFT
-food-lemon,lemon,quả chanh|chanh,A2,food,DRAFT
+food-apple,apple,quả táo|trái táo|táo,A1,food,PUBLISHED
+food-banana,banana,quả chuối|trái chuối|chuối,A1,food,PUBLISHED
+food-bread,bread,bánh mì,A1,food,PUBLISHED
+food-rice,rice,cơm|gạo,A1,food,PUBLISHED
+food-egg,egg,quả trứng|trứng,A1,food,PUBLISHED
+food-milk,milk,sữa,A1,food,PUBLISHED
+food-cake,cake,bánh ngọt|bánh kem,A1,food,PUBLISHED
+food-orange,orange,quả cam|trái cam|cam,A1,food,PUBLISHED
+food-tea,tea,trà|chè,A1,food,PUBLISHED
+food-coffee,coffee,cà phê,A1,food,PUBLISHED
+food-juice,juice,nước ép|nước trái cây,A1,food,PUBLISHED
+food-cheese,cheese,phô mai|pho mát,A1,food,PUBLISHED
+food-meat,meat,thịt,A1,food,PUBLISHED
+food-soup,soup,món súp|súp|canh,A1,food,PUBLISHED
+food-sandwich,sandwich,bánh mì kẹp|bánh sandwich|bánh mì,A1,food,PUBLISHED
+food-pizza,pizza,bánh pizza|pizza,A1,food,PUBLISHED
+food-candy,candy,kẹo,A1,food,PUBLISHED
+food-cookie,cookie,bánh quy,A1,food,PUBLISHED
+food-vegetable,vegetable,rau|rau củ,A1,food,PUBLISHED
+food-potato,potato,khoai tây,A1,food,PUBLISHED
+food-tomato,tomato,quả cà chua|cà chua,A1,food,PUBLISHED
+food-butter,butter,bơ,A1,food,PUBLISHED
+food-sugar,sugar,đường,A1,food,PUBLISHED
+food-fruit,fruit,trái cây|hoa quả,A1,food,PUBLISHED
+food-biscuit,biscuit,bánh quy,A1,food,PUBLISHED
+food-burger,burger,bánh hamburger|hamburger|bánh mì kẹp thịt|bánh mì kẹp,A1,food,PUBLISHED
+food-chocolate,chocolate,sô-cô-la|sô cô la|socola,A1,food,PUBLISHED
+food-cream,cream,kem tươi|kem,A1,food,PUBLISHED
+food-salad,salad,món salad|salad|rau trộn,A1,food,PUBLISHED
+food-yogurt,yogurt,sữa chua,A1,food,PUBLISHED
+food-grape,grape,quả nho|nho,A1,food,PUBLISHED
+food-corn,corn,ngô|bắp|bắp ngô,A1,food,PUBLISHED
+food-bean,bean,hạt đậu|đậu,A1,food,PUBLISHED
+food-beef,beef,thịt bò,A1,food,PUBLISHED
+food-breakfast,breakfast,bữa sáng|bữa điểm tâm,A1,food,PUBLISHED
+food-lunch,lunch,bữa trưa,A1,food,PUBLISHED
+food-dinner,dinner,bữa tối,A1,food,PUBLISHED
+food-water,water,nước|nước uống,A1,food,PUBLISHED
+food-carrot,carrot,cà rốt,A2,food,PUBLISHED
+food-salt,salt,muối,A2,food,PUBLISHED
+food-lemon,lemon,quả chanh|chanh,A2,food,PUBLISHED
+food-honey,honey,mật ong,A2,food,PUBLISHED
+food-jam,jam,mứt,A2,food,PUBLISHED
+food-lemonade,lemonade,nước chanh,A2,food,PUBLISHED
+food-melon,melon,quả dưa lưới|dưa lưới|dưa,A2,food,PUBLISHED
+food-oil,oil,dầu ăn|dầu,A2,food,PUBLISHED
+food-onion,onion,củ hành|hành tây|hành,A2,food,PUBLISHED
+food-pasta,pasta,mì Ý|mì ống,A2,food,PUBLISHED
+food-pea,pea,đậu Hà Lan|hạt đậu Hà Lan,A2,food,PUBLISHED
+food-pear,pear,quả lê|lê,A2,food,PUBLISHED
+food-pepper,pepper,hạt tiêu|tiêu|ớt chuông,A2,food,PUBLISHED
+food-sauce,sauce,nước sốt|sốt,A2,food,PUBLISHED
+food-sausage,sausage,xúc xích,A2,food,PUBLISHED
+food-snack,snack,đồ ăn vặt|món ăn nhẹ|quà vặt,A2,food,PUBLISHED
+food-steak,steak,bít tết|thịt bò bít tết,A2,food,PUBLISHED
+food-toast,toast,bánh mì nướng,A2,food,PUBLISHED
+food-garlic,garlic,tỏi|củ tỏi,A2,food,PUBLISHED
+food-mushroom,mushroom,nấm|cây nấm,A2,food,PUBLISHED
+food-seafood,seafood,hải sản|đồ biển,A2,food,PUBLISHED
+food-flour,flour,bột mì|bột,A2,food,PUBLISHED
+food-cereal,cereal,ngũ cốc,A2,food,PUBLISHED
+food-dessert,dessert,món tráng miệng|đồ tráng miệng,A2,food,PUBLISHED

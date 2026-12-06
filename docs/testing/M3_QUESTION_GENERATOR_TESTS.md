@@ -43,7 +43,8 @@ Code: `com.vocabarena.vocabulary` (`VocabularyItem`, `CefrLevel`) and `com.vocab
 | Every shipped content file parses; ids unique; the main seed is really read | `SeedContentTest.everyContentFileParsesAndIdsAreUniqueAcrossFiles` | cloud + Gradle |
 | **Quality gate:** every PUBLISHED topic × level yields 15 unambiguous questions in both directions | `SeedContentTest.everyPublishedTopicAndLevelCanProduceAFullUnambiguousQuiz` | cloud + Gradle |
 | Flyway schema + import at startup + published-only query → playable battle quiz | `VocabularyDatabaseIntegrationTest.publishedWordsImportedAtStartupProduceAPlayableBattleQuiz` | **Gradle only, Docker required** |
-| DRAFT seed is not served | `VocabularyDatabaseIntegrationTest.draftSeedContentIsNotServedToPlayers` | Gradle + Docker |
+| DRAFT rows are never served | `VocabularyDatabaseIntegrationTest.draftRowsAreNeverServedToPlayers` | Gradle + Docker |
+| Published seed content is served (food A2 ≥ 15) | `VocabularyDatabaseIntegrationTest.publishedSeedContentIsServed` | Gradle + Docker |
 | All meanings round-trip in order (`TEXT[]`) | `VocabularyDatabaseIntegrationTest.allMeaningsSurviveTheRoundTripInOrder` | Gradle + Docker |
 | Re-import updates instead of duplicating | `VocabularyDatabaseIntegrationTest.importingTheSameRowsAgainUpdatesInsteadOfDuplicating` | Gradle + Docker |
 | Spring context starts with DB + Flyway | `VocabArenaApplicationTests.contextLoads` | Gradle + Docker |

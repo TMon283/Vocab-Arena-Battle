@@ -43,8 +43,14 @@ class VocabularyDatabaseIntegrationTest {
     }
 
     @Test
-    void draftSeedContentIsNotServedToPlayers() {
-        assertTrue(repository.findPublished("animals", CefrLevel.A1).isEmpty());
+    void draftRowsAreNeverServedToPlayers() {
+        assertTrue(repository.findPublished("test-fixture", CefrLevel.A1).stream()
+                .noneMatch(i -> i.id().equals("fixture-goat")), "fixture-goat is DRAFT");
+    }
+
+    @Test
+    void publishedSeedContentIsServed() {
+        assertTrue(repository.findPublished("food", CefrLevel.A2).size() >= 15);
     }
 
     @Test

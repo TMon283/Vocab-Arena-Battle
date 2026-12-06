@@ -59,3 +59,4 @@ updated: 2026-12-06
 | 2026-12-06 | ADR-005/009/016 accepted; SAD v1.3; M3.2–M3.4 (PostgreSQL, Flyway, CSV import, draft seed animals/food) + CONTENT_GUIDE | Claude |
 | 2026-12-06 | Owner run: 67/67 tests green (M2 + M3, PostgreSQL via Testcontainers) | Claude |
 | 2026-12-06 | M1b frontend skeleton (Next.js 16.5, Vitest, CSS Modules) + CI file (infra/ci/ci.yml, to copy to .github/workflows) + ADR-017 | Claude |
+| 2026-12-06 | Vocabulary extended and approved by owner: animals A1 20 published; food A1 38 + A2 24 published; animals A2/B1 draft | Claude |
