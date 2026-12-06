@@ -67,3 +67,4 @@ updated: 2026-12-06
 | 2026-12-06 | ADR-002 authentication accepted | Claude |
 | 2026-12-06 | ADR-011 realtime contract accepted | Claude |
 | 2026-12-06 | M4.1 accounts backend (register/login/Google, session cookie, CSRF) + AUTH_API | Claude |
+| 2026-12-06 | M4.1 verified (95/95); M4.2 login/register/profile UI | Claude |

@@ -32,6 +32,9 @@ Session-cookie authentication: an `HttpOnly`, `SameSite=Lax` cookie, with `Secur
 
 **Google** (ADR-002): enabled only when the `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_*` environment variables are set. Only the OpenID `sub` is stored.
 
+## Frontend (M4.2)
+`/login`, `/register`, `/profile` and the account bar in the layout (`frontend/src/features/auth/`). The Google button shows only with `NEXT_PUBLIC_GOOGLE_SIGN_IN=true` in `frontend/.env.local`. Next.js rewrites `/oauth2/*` and `/login/oauth2/*` to the backend. Tests: 12 (LoginForm 4, RegisterForm 3, ProfileForm 2, AccountBar 3).
+
 ## Known gaps
 - No registration rate limit yet (`shortcut:` in `AccountService`). Behind the Next.js proxy, every client shares one IP.
 - Nickname block list is a placeholder until the content team supplies the real list.

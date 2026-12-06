@@ -24,3 +24,9 @@ docker compose --env-file .env -f infra/docker-compose.yml up -d   # from the re
 cd backend; $env:DB_PASSWORD="<same as .env>"; .\gradlew.bat bootRun
 cd ..\frontend; npm.cmd run dev    # http://localhost:3000/practice
 ```
+
+## Accounts (M4.2, ADR-002)
+
+Pages: `/login`, `/register`, `/profile`. The account bar in the layout shows the signed-in player. Every write fetches a CSRF token first (`src/features/auth/api.ts`).
+
+The **"Đăng nhập nhanh bằng Google"** button is hidden unless `frontend/.env.local` (git-ignored) contains `NEXT_PUBLIC_GOOGLE_SIGN_IN=true`. Turn it on only after the backend Google variables in the root `.env.example` are set.
