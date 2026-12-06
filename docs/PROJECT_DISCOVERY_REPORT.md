@@ -380,6 +380,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 
 ### M4 — Identity, Room & Realtime Gateway
 
+> **Trạng thái 2026-12-06:** ✅ ADR-002, ADR-011 đã duyệt. 🟡 M4.1 tài khoản (backend) đã viết code: đăng ký/đăng nhập/đăng xuất, Google (tùy chọn), cookie phiên, CSRF, khóa tạm khi sai mật khẩu — [[AUTH_API]]. ⏳ Chờ `gradlew test`. Tiếp theo: M4.2 giao diện đăng nhập → M4.3 phòng chơi → M4.4 WebSocket.
+
 ADR-002 (auth) và ADR-011 (contract) → auth tối thiểu → room (mã khó đoán, có hạn, tối đa 2 người, ready, host config) → WebSocket gateway (auth, envelope, sequence, rate limit) → snapshot và reconnect → test với 2 client.
 **Skills:** TDD, systematic-debugging, Graphify (phân tích dependency giữa module).
 

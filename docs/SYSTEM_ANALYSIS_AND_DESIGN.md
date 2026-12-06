@@ -713,7 +713,7 @@ Do not invent answers. Record proposals and ask the owner when a decision change
 Status of each ADR is tracked in `docs/adr/ADR_INDEX.md`.
 
 - ADR-001: Confirm existing repository and final stack. — **Accepted 2026-12-06**
-- ADR-002: Authentication provider and guest access policy.
+- ADR-002: Authentication provider and guest access policy. — **Accepted 2026-12-06: login name + password (no email) and Google sign-in (store only `sub`); guests may use solo practice, 1v1 requires sign-in; no account linking in MVP**
 - ADR-003: Disconnect grace period, forfeit and abandonment result.
 - ADR-004: Room expiry, host transfer and rematch lifecycle.
 - ADR-005: Final vocabulary source, editorial workflow and CEFR mapping. — **Accepted 2026-12-06: CEFR-J v1.5 headwords/levels + project-written Vietnamese meanings, CSV content with DRAFT/PUBLISHED review**
@@ -722,7 +722,7 @@ Status of each ADR is tracked in `docs/adr/ADR_INDEX.md`.
 - ADR-008: Legal/guardian flow and online game regulatory classification.
 - ADR-009: Whether question direction is selected by host or mixed within a set; current room config should explicitly store direction. — **Accepted 2026-12-06: one direction per room (EN_TO_VI or VI_TO_EN); Mixed after M5**
 - ADR-010: Whether the 12-second question timer starts simultaneously for both players or individually when each question opens; proposed behavior is per-player question-open timestamp, while both share question order. — **Accepted 2026-12-06: per-player; deadline = server question-open time + 12 000 ms**
-- ADR-011: Unified realtime event envelope/contract (reconciles SAD §10.4 with Character GDD §10.3). — **Proposed**
+- ADR-011: Unified realtime event envelope/contract (reconciles SAD §10.4 with Character GDD §10.3). — **Accepted 2026-12-06: SAD envelope + `version`, `matchId`, ISO-8601 UTC timestamps, command `BATTLE_ANSWER_SUBMIT` with `requestId`**
 - ADR-012: Completion-time end point when question 15 is wrong/timeout. — **Accepted 2026-12-06**
 - ADR-013: Repository location, Git and separation from the Obsidian vault. — **Accepted 2026-12-06**
 - ADR-014: Build the pure battle domain (M2) before the vocabulary system (M3). — **Accepted 2026-12-06**

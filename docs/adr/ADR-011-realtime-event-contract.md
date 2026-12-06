@@ -1,7 +1,7 @@
 ---
 type: adr
 id: ADR-011
-status: Proposed
+status: Accepted
 date: 2026-12-06
 source: repo/docs/adr/ADR-011-realtime-event-contract.md
 ---
@@ -28,4 +28,4 @@ The command name also differs: `BATTLE_ANSWER_SUBMIT` (SAD) vs `ANSWER_SUBMITTED
 - Needed before M4 (realtime gateway). It does not block M2, because the battle domain emits domain events, not wire messages.
 
 ## Status
-**Proposed — awaiting owner approval before M4.**
+**Accepted by the owner on 2026-12-06.**

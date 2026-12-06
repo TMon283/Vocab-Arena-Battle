@@ -24,6 +24,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
     // ADR-001 / SAD §11: REST API (M3.7 solo practice)
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    // ADR-002: accounts, sessions, Google sign-in
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
     // ADR-016: plain JDBC + Flyway migrations on PostgreSQL
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-flyway")

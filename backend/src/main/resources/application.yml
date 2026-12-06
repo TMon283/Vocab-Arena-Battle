@@ -6,3 +6,13 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/vocab_arena}
     username: ${DB_USER:vocab_arena}
     password: ${DB_PASSWORD:}
+server:
+  servlet:
+    session:
+      cookie:
+        # ADR-002: HttpOnly session cookie; set COOKIE_SECURE=true behind HTTPS
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+# Google sign-in (ADR-002) is enabled only when these environment variables are set (see .env.example):
+#   SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID / _CLIENT_SECRET / _REDIRECT_URI
+
