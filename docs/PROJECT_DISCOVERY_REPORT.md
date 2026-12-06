@@ -372,6 +372,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 | M3.6 | Battle engine chạy với dữ liệu thật; **toàn bộ test M2 vẫn xanh** | M3.5 |
 | M3.7 | Solo practice API + UI + danh sách ôn tập | M3.5, M1b |
 
+> **Trạng thái 2026-12-06:** ✅ M3.5 (bộ tạo câu hỏi thuần, 11 test, nối được vào battle engine). 🟡 Chờ duyệt: [[ADR-005-vocabulary-source|ADR-005]] (nguồn từ vựng), [[ADR-009-translation-direction|ADR-009]] (chiều dịch), [[ADR-016-persistence-and-migrations|ADR-016]] (dependency DB). M3.2–M3.4 và M3.7 chưa làm, chờ các ADR này.
+
 **Skills:** TDD; Figma (`figma-generate-design`) và `frontend-design` cho màn practice.
 
 ### M4 — Identity, Room & Realtime Gateway

@@ -20,12 +20,15 @@ updated: 2026-12-06
 ## Architecture Decisions
 - [[ADR_INDEX|Vocab Arena — Architecture Decision Records]]
   - [[ADR-001-technology-stack|ADR-001 Technology stack]] ✅
+  - [[ADR-005-vocabulary-source|ADR-005 Vocabulary source]] 🟡
+  - [[ADR-009-translation-direction|ADR-009 Translation direction]] 🟡
   - [[ADR-010-question-timer-start|ADR-010 Question timer start]] ✅
   - [[ADR-011-realtime-event-contract|ADR-011 Realtime event contract]] 🟡
   - [[ADR-012-completion-time-end-point|ADR-012 Completion time end point]] ✅
   - [[ADR-013-repository-and-vault-separation|ADR-013 Repository & vault (repo = vault folder)]] ✅
   - [[ADR-014-implementation-order|ADR-014 Implementation order]] ✅
   - [[ADR-015-claude-tooling-policy|ADR-015 Claude tooling policy]] ✅
+  - [[ADR-016-persistence-and-migrations|ADR-016 Persistence & dependencies]] 🟡
 
 ## Engineering
 - Architecture: [[SYSTEM_ANALYSIS_AND_DESIGN#7. Proposed System Architecture|SAD §7]] and [[PROJECT_DISCOVERY_REPORT#9. Recommended Architecture|Discovery §9]]
@@ -34,6 +37,7 @@ updated: 2026-12-06
 - Realtime Protocol: [[SYSTEM_ANALYSIS_AND_DESIGN#10. Realtime Protocol|SAD §10]] (pending [[ADR-011-realtime-event-contract|ADR-011]])
 - QA and Test Strategy: [[SYSTEM_ANALYSIS_AND_DESIGN#15. Testing Strategy|SAD §15]]
 - M2 Battle domain tests: [[M2_BATTLE_DOMAIN_TESTS|M2 — test coverage & AC mapping]]
+- M3.5 Question generator tests: [[M3_QUESTION_GENERATOR_TESTS|M3.5 — test coverage]]
 
 ## Planning
 - Roadmap M0–M9: [[PROJECT_DISCOVERY_REPORT#10. Prioritized Implementation Roadmap|Discovery §10]]
@@ -49,3 +53,4 @@ updated: 2026-12-06
 | 2026-12-06 | SAD → v1.1; ADR-001, 010–015 and ADR_INDEX created in `docs/adr/`; Discovery Report finalized; MOC links repaired | Claude |
 | 2026-12-06 | ADR-010 accepted; ADR-013 amended (repo = vault); SAD v1.2; Discovery Report v2.1; `git init`; backend skeleton (M1a) | Claude |
 | 2026-12-06 | M2 battle domain (pure Java, 40 tests) + `docs/testing/M2_BATTLE_DOMAIN_TESTS.md` | Claude |
+| 2026-12-06 | M2.12 review fixes (42 tests); M3.5 question generator (+11 tests); ADR-005/009/016 proposed | Claude |

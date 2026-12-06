@@ -22,6 +22,7 @@ public final class Match {
     private final Map<String, PlayerState> players = new LinkedHashMap<>();
     private MatchStatus status = MatchStatus.CREATED;
     private Instant startedAt;
+    private Instant latestNow;
     private MatchResult result;
 
     public Match(BattleConfig config, List<Question> questions, String playerA, String playerB) {
@@ -47,6 +48,7 @@ public final class Match {
             throw new IllegalStateException("match already started");
         }
         status = MatchStatus.IN_PROGRESS;
+        now = monotonic(now);
         startedAt = now;
         List<BattleEvent> events = new ArrayList<>();
         events.add(new BattleEvent.BattleStarted(now));
@@ -59,12 +61,13 @@ public final class Match {
     /** Applies timeouts and stun endings that are due at {@code now}. Call it from a scheduler or before reads. */
     public synchronized List<BattleEvent> advanceTime(Instant now) {
         List<BattleEvent> events = new ArrayList<>();
-        advance(now, events);
+        advance(monotonic(now), events);
         return events;
     }
 
     public synchronized List<BattleEvent> submitAnswer(String requestId, String playerId, int questionNumber,
                                                        String optionId, Instant now) {
+        now = monotonic(now);
         List<BattleEvent> events = new ArrayList<>();
         PlayerState p = players.get(playerId);
         if (p != null && p.processedRequests.contains(requestId)) {
@@ -125,6 +128,9 @@ public final class Match {
 
     public synchronized PlayerSnapshot player(String playerId) {
         PlayerState p = players.get(playerId);
+        if (p == null) {
+            throw new IllegalArgumentException("not a player in this match: " + playerId);
+        }
         return new PlayerSnapshot(p.id, p.status, p.questionNumber, p.correctCount, p.wrongCount, p.timeoutCount,
                 p.correctStreak, p.longestRun, p.basicCount, p.ultimateCount, p.completionTime, List.copyOf(p.answers));
     }
@@ -135,6 +141,14 @@ public final class Match {
 
     public synchronized MatchStatus status() {
         return status;
+    }
+
+    /** Callers may stamp requests before taking the lock; never let server time move backwards. */
+    private Instant monotonic(Instant now) {
+        if (latestNow == null || now.isAfter(latestNow)) {
+            latestNow = now;
+        }
+        return latestNow;
     }
 
     private static List<BattleEvent> reject(List<BattleEvent> events, String playerId, int questionNumber,

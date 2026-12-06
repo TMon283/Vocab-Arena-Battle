@@ -63,6 +63,26 @@ class IdempotencyAndRaceTest {
         }
     }
 
+    @Test
+    void anOutOfOrderTimestampCannotMakeAnAnswerFasterThanTheQuestionItself() {
+        Match match = MockQuestions.startedMatch();
+        match.submitAnswer("r1", ALICE, 1, wrong(1), at(5_000)); // stun until 8s
+        match.advanceTime(at(9_000));                            // q2 opened at 8s
+
+        match.submitAnswer("r2", ALICE, 2, correct(2), at(7_900)); // stamped before q2 even opened
+
+        BattleEvent.AnswerRecorded answer = match.player(ALICE).answers().get(1);
+        assertEquals(at(9_000), answer.recordedAt(), "server time never moves backwards");
+        assertEquals(java.time.Duration.ofSeconds(1), answer.answerTime());
+    }
+
+    @Test
+    void readingAnUnknownPlayerFailsWithAClearError() {
+        Match match = MockQuestions.startedMatch();
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> match.player("mallory"));
+    }
+
     private static long answersFor(Match match, int questionNumber) {
         return match.player(ALICE).answers().stream().filter(a -> a.questionNumber() == questionNumber).count();
     }

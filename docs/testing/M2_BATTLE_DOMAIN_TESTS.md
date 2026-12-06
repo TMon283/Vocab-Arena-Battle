@@ -55,8 +55,12 @@ All time is passed in by the caller, so tests are deterministic. Every state cha
 | Idempotent `requestId` (per player) | `IdempotencyAndRaceTest.duplicateRequestIdIsIgnoredAndScoresOnlyOnce`, `…requestIdsAreScopedPerPlayer` |
 | Answer vs timeout race → exactly one outcome (200 rounds each) | `IdempotencyAndRaceTest.concurrentAnswers…`, `…answerRacingTheTimeoutRecordsExactlyOneOutcome` |
 | Late answer: rejected, and the timeout events are still returned | `CommandValidationTest.answerAfterTheDeadlineIsRejectedAndTheTimeoutEventsAreStillReturned` |
+| Server time never moves backwards (requests stamped before the lock): answer time can't be negative | `IdempotencyAndRaceTest.anOutOfOrderTimestampCannotMakeAnAnswerFasterThanTheQuestionItself` |
+| Reading an unknown player fails clearly | `IdempotencyAndRaceTest.readingAnUnknownPlayerFailsWithAClearError` |
 
 ## Verification log
+
+- **M2.12 review (2026-12-06):** 2 findings fixed with TDD: monotonic server time, and a clear error for an unknown player. 42 tests.
 
 - **TDD:** each of the 5 cycles was seen failing first (compile errors for missing types, then real assertion failures), then made green.
 - **Mutation checks:** each of these deliberate bugs made at least 2 tests fail:
