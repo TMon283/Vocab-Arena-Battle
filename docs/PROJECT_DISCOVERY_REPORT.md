@@ -358,6 +358,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 | M1b.2 | CI (GitHub Actions): `gradlew test` + build frontend | M1a, M1b.1 |
 | M1b.3 | `.env.example` (chỉ placeholder) | M1b.1 |
 
+> **Trạng thái 2026-12-06:** ✅ M1b.1 khung Next.js 16.5 + TS strict + ESLint + Prettier + Vitest (2 test) — lint/test/build xanh trong cloud. ✅ M1b.3 `.env.example`. 🟡 M1b.2 CI: file nằm ở `infra/ci/ci.yml`, owner chép sang `.github/workflows/` (Claude không được ghi vào `.github`). [[ADR-017-frontend-dependencies|ADR-017]].
+
 **Skills:** `vercel:react-best-practices`, `ponytail`.
 
 ### M3 — Vocabulary System → tích hợp vào Battle Engine

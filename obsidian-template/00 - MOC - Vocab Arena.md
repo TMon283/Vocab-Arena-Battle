@@ -29,6 +29,7 @@ updated: 2026-12-06
   - [[ADR-014-implementation-order|ADR-014 Implementation order]] ✅
   - [[ADR-015-claude-tooling-policy|ADR-015 Claude tooling policy]] ✅
   - [[ADR-016-persistence-and-migrations|ADR-016 Persistence & dependencies]] ✅
+  - [[ADR-017-frontend-dependencies|ADR-017 Frontend dependencies]] ✅
 
 ## Engineering
 - Architecture: [[SYSTEM_ANALYSIS_AND_DESIGN#7. Proposed System Architecture|SAD §7]] and [[PROJECT_DISCOVERY_REPORT#9. Recommended Architecture|Discovery §9]]
@@ -57,3 +58,4 @@ updated: 2026-12-06
 | 2026-12-06 | M2.12 review fixes (42 tests); M3.5 question generator (+11 tests); ADR-005/009/016 proposed | Claude |
 | 2026-12-06 | ADR-005/009/016 accepted; SAD v1.3; M3.2–M3.4 (PostgreSQL, Flyway, CSV import, draft seed animals/food) + CONTENT_GUIDE | Claude |
 | 2026-12-06 | Owner run: 67/67 tests green (M2 + M3, PostgreSQL via Testcontainers) | Claude |
+| 2026-12-06 | M1b frontend skeleton (Next.js 16.5, Vitest, CSS Modules) + CI file (infra/ci/ci.yml, to copy to .github/workflows) + ADR-017 | Claude |

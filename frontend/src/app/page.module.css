@@ -1,0 +1,19 @@
+.main {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  letter-spacing: 0.02em;
+}
+
+.tagline {
+  max-width: 36rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}

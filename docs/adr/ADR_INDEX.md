@@ -27,5 +27,6 @@ ADR format: Context · Options · Decision/Recommendation · Consequences · Sta
 | [[ADR-014-implementation-order\|ADR-014]] | M2 battle domain before M3 vocabulary | ✅ Accepted 2026-12-06 | M2 |
 | [[ADR-015-claude-tooling-policy\|ADR-015]] | Claude plugin/skill usage policy | ✅ Accepted 2026-12-06 | All |
 | [[ADR-016-persistence-and-migrations\|ADR-016]] | Persistence (JDBC + Flyway + Testcontainers) and new dependencies | ✅ Accepted 2026-12-06 | M3.2 |
+| [[ADR-017-frontend-dependencies\|ADR-017]] | Frontend dependencies (Next.js 16.5, Vitest, Prettier) and CSS Modules | ✅ Accepted 2026-12-06 | M1b |
 
 Rules: do not change a GDD rule without a new ADR and owner approval. Superseded ADRs are kept and marked, never deleted.
