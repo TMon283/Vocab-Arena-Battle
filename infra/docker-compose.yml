@@ -1,0 +1,17 @@
+# Local development database (ADR-016). Tests do not need this: they start their own PostgreSQL via Testcontainers.
+# Start:  docker compose --env-file .env -f infra/docker-compose.yml up -d     (run from the repository root)
+# Stop:   docker compose --env-file .env -f infra/docker-compose.yml down
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: vocab_arena
+      POSTGRES_USER: vocab_arena
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env (copy .env.example)}
+    ports:
+      - "127.0.0.1:5432:5432"   # reachable from this computer only
+    volumes:
+      - vocab_arena_pgdata:/var/lib/postgresql/data
+
+volumes:
+  vocab_arena_pgdata:

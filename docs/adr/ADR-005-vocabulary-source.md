@@ -1,7 +1,7 @@
 ---
 type: adr
 id: ADR-005
-status: Proposed
+status: Accepted
 date: 2026-12-06
 source: repo/docs/adr/ADR-005-vocabulary-source.md
 ---
@@ -33,4 +33,6 @@ M3 needs real vocabulary: an English word, accepted Vietnamese meanings, a CEFR 
 - Attribution must ship with the product.
 
 ## Status
-**Proposed — needs owner approval.** If approved, M3.4 starts with a seed of about 2 topics to prove the pipeline.
+**Accepted by the owner on 2026-12-06.** M3.4 starts with a draft seed of 2 topics (animals, food) to prove the pipeline.
+
+**Implementation note:** the content files live in `backend/src/main/resources/content/vocabulary/` so they ship inside the backend jar. Format and workflow: [[CONTENT_GUIDE]].

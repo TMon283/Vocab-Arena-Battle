@@ -1,0 +1,22 @@
+id,english,meanings,cefr,topic,status
+fixture-cat,cat,con mèo|mèo,A1,test-fixture,PUBLISHED
+fixture-dog,dog,con chó|chó,A1,test-fixture,PUBLISHED
+fixture-pig,pig,con lợn|con heo|lợn|heo,A1,test-fixture,PUBLISHED
+fixture-bird,bird,con chim,A1,test-fixture,PUBLISHED
+fixture-fish,fish,con cá,A1,test-fixture,PUBLISHED
+fixture-horse,horse,con ngựa,A1,test-fixture,PUBLISHED
+fixture-cow,cow,con bò,A1,test-fixture,PUBLISHED
+fixture-rabbit,rabbit,con thỏ,A1,test-fixture,PUBLISHED
+fixture-mouse,mouse,con chuột,A1,test-fixture,PUBLISHED
+fixture-lion,lion,sư tử,A1,test-fixture,PUBLISHED
+fixture-tiger,tiger,con hổ|con cọp,A1,test-fixture,PUBLISHED
+fixture-monkey,monkey,con khỉ,A1,test-fixture,PUBLISHED
+fixture-bear,bear,con gấu,A1,test-fixture,PUBLISHED
+fixture-sheep,sheep,con cừu,A1,test-fixture,PUBLISHED
+fixture-frog,frog,con ếch,A1,test-fixture,PUBLISHED
+fixture-snake,snake,con rắn,A1,test-fixture,PUBLISHED
+fixture-duck,duck,con vịt,A1,test-fixture,PUBLISHED
+fixture-chicken,chicken,con gà,A1,test-fixture,PUBLISHED
+fixture-elephant,elephant,con voi,A1,test-fixture,PUBLISHED
+fixture-butterfly,butterfly,con bướm,A1,test-fixture,PUBLISHED
+fixture-goat,goat,con dê,A1,test-fixture,DRAFT

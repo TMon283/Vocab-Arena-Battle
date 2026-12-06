@@ -1,7 +1,7 @@
 ---
 type: adr
 id: ADR-016
-status: Proposed
+status: Accepted
 date: 2026-12-06
 source: repo/docs/adr/ADR-016-persistence-and-migrations.md
 ---
@@ -31,4 +31,6 @@ Versions come from the Spring Boot BOM. The exact artifact names are checked aga
 - Claude's cloud sandbox cannot download these libraries (Maven Central is blocked), so M3.2+ is verified only by `gradlew test` on the owner's machine until that changes.
 
 ## Status
-**Proposed — needs owner approval before any dependency is added.**
+**Accepted by the owner on 2026-12-06.**
+
+**As implemented (M3):** `spring-boot-starter-jdbc`, `spring-boot-starter-flyway` (Spring Boot 4 needs this starter, `flyway-core` alone is not auto-configured), `flyway-database-postgresql`, `postgresql`; tests: `spring-boot-testcontainers`, `org.testcontainers:testcontainers-postgresql` (Testcontainers 2.x).

@@ -1,7 +1,7 @@
 ---
 type: adr
 id: ADR-009
-status: Proposed
+status: Accepted
 date: 2026-12-06
 source: repo/docs/adr/ADR-009-translation-direction.md
 ---
@@ -24,4 +24,4 @@ Option 1 for MVP. The room config stores `direction`, and it is frozen when the 
 - Solo practice uses the same setting.
 
 ## Status
-**Proposed — needs owner approval.**
+**Accepted by the owner on 2026-12-06.**

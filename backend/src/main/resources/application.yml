@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: vocab-arena-backend
+  datasource:
+    # Local dev database: infra/docker-compose.yml. Tests use Testcontainers instead.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/vocab_arena}
+    username: ${DB_USER:vocab_arena}
+    password: ${DB_PASSWORD:}

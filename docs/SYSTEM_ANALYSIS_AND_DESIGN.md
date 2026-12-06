@@ -1,7 +1,7 @@
 # VOCAB ARENA — SYSTEM ANALYSIS & DESIGN (SAD)
 
 **Document ID:** VA-SAD-001  
-**Version:** 1.2  
+**Version:** 1.3  
 **Status:** Approved baseline — technology stack accepted (ADR-001, 2026-12-06); remaining open decisions tracked in `docs/adr/ADR_INDEX.md`  
 **Product:** Vocab Arena — Anime-style English Vocabulary Battle  
 **Audience:** Product owner, analyst, UX/UI, frontend, backend, QA, DevOps, content and art teams
@@ -17,6 +17,7 @@
 | 1.0 | 2026-12-06 | Proposed baseline |
 | 1.1 | 2026-12-06 | Owner decisions after Phase 0 discovery: ADR-001, ADR-012, ADR-013, ADR-014, ADR-015 accepted. No battle rule changed. |
 | 1.2 | 2026-12-06 | ADR-010 accepted (per-player question timer); ADR-013 amended (repository root = vault folder). No battle rule changed. |
+| 1.3 | 2026-12-06 | ADR-005, ADR-009, ADR-016 accepted. Implementation note §8: vocabulary is stored as `vocabulary_items` with a `meanings_vi TEXT[]` column and one topic per row (a simplification of `vocabulary_translations` + `vocabulary_topic_map`; see V1 migration). |
 
 ---
 
@@ -715,17 +716,18 @@ Status of each ADR is tracked in `docs/adr/ADR_INDEX.md`.
 - ADR-002: Authentication provider and guest access policy.
 - ADR-003: Disconnect grace period, forfeit and abandonment result.
 - ADR-004: Room expiry, host transfer and rematch lifecycle.
-- ADR-005: Final vocabulary source, editorial workflow and CEFR mapping.
+- ADR-005: Final vocabulary source, editorial workflow and CEFR mapping. — **Accepted 2026-12-06: CEFR-J v1.5 headwords/levels + project-written Vietnamese meanings, CSV content with DRAFT/PUBLISHED review**
 - ADR-006: Hosting, database provider, asset CDN and expected concurrent users.
 - ADR-007: Whether public matchmaking is in MVP; default recommendation is private rooms only.
 - ADR-008: Legal/guardian flow and online game regulatory classification.
-- ADR-009: Whether question direction is selected by host or mixed within a set; current room config should explicitly store direction.
+- ADR-009: Whether question direction is selected by host or mixed within a set; current room config should explicitly store direction. — **Accepted 2026-12-06: one direction per room (EN_TO_VI or VI_TO_EN); Mixed after M5**
 - ADR-010: Whether the 12-second question timer starts simultaneously for both players or individually when each question opens; proposed behavior is per-player question-open timestamp, while both share question order. — **Accepted 2026-12-06: per-player; deadline = server question-open time + 12 000 ms**
 - ADR-011: Unified realtime event envelope/contract (reconciles SAD §10.4 with Character GDD §10.3). — **Proposed**
 - ADR-012: Completion-time end point when question 15 is wrong/timeout. — **Accepted 2026-12-06**
 - ADR-013: Repository location, Git and separation from the Obsidian vault. — **Accepted 2026-12-06**
 - ADR-014: Build the pure battle domain (M2) before the vocabulary system (M3). — **Accepted 2026-12-06**
 - ADR-015: Claude plugin/skill usage policy. — **Accepted 2026-12-06**
+- ADR-016: Persistence (Spring JDBC + Flyway on PostgreSQL, Testcontainers for integration tests). — **Accepted 2026-12-06**
 
 # 19. Definition of Done
 

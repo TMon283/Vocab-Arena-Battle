@@ -69,7 +69,7 @@ All time is passed in by the caller, so tests are deterministic. Every state cha
   - inverting the time tie-break;
   - adding the Q15 stun to completion time (option B of ADR-012);
   - not resetting the streak after an Ultimate.
-- **Where the 40 tests were run:** in Claude's cloud sandbox on JDK 21, with a local stand-in for the JUnit 5 `Assertions`/`@Test` subset, because Maven Central is blocked there. **The authoritative run is `.\gradlew.bat test` on the owner's machine.**
+- **Where the 40 tests were run:** in Claude's cloud sandbox on JDK 21, with a local stand-in for the JUnit 5 `Assertions`/`@Test` subset, because Maven Central is blocked there. **Authoritative run:** ✅ all M2 tests (42) pass with `.\gradlew.bat test` on the owner's machine (2026-12-06 22:30).
 
 ## Known limits (deliberate, for later milestones)
 
