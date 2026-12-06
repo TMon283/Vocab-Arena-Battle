@@ -71,3 +71,4 @@ updated: 2026-12-06
 | 2026-12-06 | M4.1 verified (95/95); M4.2 login/register/profile UI | Claude |
 | 2026-12-07 | ADR-004 room lifecycle proposed | Claude |
 | 2026-12-07 | ADR-004 accepted; M4.3 private rooms (domain, REST, /rooms lobby) + ROOM_API | Claude |
+| 2026-12-07 | M4.3 verified (107/107); M4.4 WebSocket gateway /ws + lobby push (dep spring-boot-starter-websocket approved) | Claude |

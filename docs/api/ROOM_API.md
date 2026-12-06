@@ -24,4 +24,20 @@ RoomView (no account ids are ever sent):
 
 Errors `{"error": REASON}`: `NOT_FOUND`/`NOT_MEMBER` 404, `FULL`/`NOT_FULL` 409, `REMOVED`/`NOT_HOST`/`PROFILE_REQUIRED` 403, `TOO_MANY_ATTEMPTS` 429 (10 wrong codes per 5 min per account), `INVALID_CONFIG` 400.
 
-Rooms live in server memory: they close after 15 min idle (OPEN) or 30 min (FULL) and are lost on restart. The lobby polls `GET /current` every 2 s until the WebSocket gateway (M4.4, ADR-011).
+Rooms live in server memory: they close after 15 min idle (OPEN) or 30 min (FULL) and are lost on restart.
+
+## Realtime
+
+`GET /ws` (WebSocket, M4.4): needs the signed-in session cookie and an `Origin` equal to `FRONTEND_ORIGIN` (403 otherwise, 401 when not signed in). Dev URL `ws://localhost:8080/ws` (`NEXT_PUBLIC_WS_URL`). Server → client only for now; every message is the ADR-011 envelope:
+
+```json
+{"version":1,"eventId":"…","eventType":"ROOM_UPDATED","matchId":null,"sequence":42,
+ "serverTimestamp":"2026-12-07T10:00:00Z","payload":{…RoomView…}}
+```
+
+| eventType | payload | When |
+|---|---|---|
+| `ROOM_UPDATED` | RoomView as this player sees it | on connect, and after any change to the player's room |
+| `ROOM_LEFT` | `null` | on connect when not in a room, or after the player left / was removed / the host closed it |
+
+The client keeps no state of its own: on every (re)connect the server sends the current state. Rooms that expire on their own are not pushed; the next action returns 404.

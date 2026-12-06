@@ -2,6 +2,7 @@ package com.vocabarena;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.CookieManager;
@@ -9,9 +10,16 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.WebSocket;
 import java.util.UUID;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,7 +37,8 @@ class RoomApiIntegrationTest {
     Environment env;
 
     class Player {
-        final HttpClient http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        final CookieManager cookies = new CookieManager();
+        final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
 
         Player(String nickname) throws Exception {
             String login = "r" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
@@ -100,6 +109,63 @@ class RoomApiIntegrationTest {
         assertEquals(400, p.send("POST", "/api/v1/rooms",
                 "{\"topic\":\"no-such-topic\",\"level\":\"A1\",\"direction\":\"EN_TO_VI\"}").statusCode(), "unknown group");
         assertEquals(404, p.send("POST", "/api/v1/rooms/join", "{\"code\":\"ZZZZZZ\"}").statusCode());
+    }
+
+    @Test
+    void theLobbyIsPushedOverTheWebSocket() throws Exception {
+        Player host = new Player("Chủ");
+        Player guest = new Player("Bạn");
+        String code = find(host.send("POST", "/api/v1/rooms", FIXTURE).body(), "\"code\":\"([A-Z0-9]{6})\"");
+        BlockingQueue<String> events = new LinkedBlockingQueue<>();
+        WebSocket socket = openSocket(host, "http://localhost:3000", events);
+
+        String first = events.poll(5, TimeUnit.SECONDS);
+        assertTrue(first != null && first.contains("\"eventType\":\"ROOM_UPDATED\"")
+                && first.contains("\"version\":1") && first.contains("\"guest\":null"), "state on connect: " + first);
+
+        guest.send("POST", "/api/v1/rooms/join", "{\"code\":\"" + code + "\"}");
+        String joined = events.poll(5, TimeUnit.SECONDS);
+        assertTrue(joined != null && joined.contains("\"nickname\":\"Bạn\"") && joined.contains("\"you\":\"HOST\""),
+                "guest arrival pushed: " + joined);
+
+        host.send("POST", "/api/v1/rooms/current/leave", "{}");
+        String left = events.poll(5, TimeUnit.SECONDS);
+        assertTrue(left != null && left.contains("\"eventType\":\"ROOM_LEFT\""), "leave pushed: " + left);
+        socket.abort();
+    }
+
+    @Test
+    void theWebSocketRefusesStrangersAndOtherSites() throws Exception {
+        Player p = new Player("Lạ");
+        assertThrows(CompletionException.class,
+                () -> openSocket(p, "https://evil.example", new LinkedBlockingQueue<>()), "foreign origin");
+        assertThrows(CompletionException.class, () -> HttpClient.newHttpClient().newWebSocketBuilder()
+                .header("Origin", "http://localhost:3000").buildAsync(wsUri(), new WebSocket.Listener() {
+                }).join(), "not signed in");
+    }
+
+    private WebSocket openSocket(Player player, String origin, BlockingQueue<String> events) {
+        String cookie = player.cookies.getCookieStore().getCookies().stream()
+                .map(c -> c.getName() + "=" + c.getValue()).collect(Collectors.joining("; "));
+        return HttpClient.newHttpClient().newWebSocketBuilder().header("Origin", origin).header("Cookie", cookie)
+                .buildAsync(wsUri(), new WebSocket.Listener() {
+                    final StringBuilder text = new StringBuilder();
+
+                    @Override
+                    public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
+                        text.append(data);
+                        if (last) {
+                            events.add(text.toString());
+                            text.setLength(0);
+                        }
+                        ws.request(1);
+                        return null;
+                    }
+                }).join();
+    }
+
+    private URI wsUri() {
+        return URI.create("ws://localhost:" + env.getProperty("local.server.port") + "/ws");
     }
 
     private URI uri(String path) {

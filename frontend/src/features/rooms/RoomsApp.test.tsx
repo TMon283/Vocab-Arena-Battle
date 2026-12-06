@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBackend, ME } from "@/features/auth/testing";
 import RoomsApp from "./RoomsApp";
 
@@ -9,6 +9,27 @@ const { push, router } = vi.hoisted(() => {
   return { push, router: { push, replace: push } };
 });
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+/** Stand-in for the browser WebSocket: tests push server events with `emit`. */
+class FakeSocket {
+  static last: FakeSocket;
+  onmessage: ((m: { data: string }) => void) | null = null;
+  onclose: (() => void) | null = null;
+  closed = false;
+  constructor(readonly url: string) {
+    FakeSocket.last = this;
+  }
+  emit(eventType: string, payload: unknown) {
+    act(() => this.onmessage?.({ data: JSON.stringify({ version: 1, eventType, payload }) }));
+  }
+  close() {
+    this.closed = true;
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal("WebSocket", FakeSocket);
+});
 
 afterEach(() => {
   cleanup();
@@ -32,11 +53,10 @@ const OPTIONS = [{ topic: "animals", level: "A1", wordCount: 20 }];
 
 describe("Private rooms", () => {
   it("creates a room and shows the guest once they join", async () => {
-    let current: [number, unknown] = [404, { error: "NOT_FOUND" }];
     const calls = fakeBackend({
       "GET /api/v1/me": () => [200, ME],
       "GET /api/v1/practice/options": () => [200, OPTIONS],
-      "GET /api/v1/rooms/current": () => current,
+      "GET /api/v1/rooms/current": () => [404, { error: "NOT_FOUND" }],
       "POST /api/v1/rooms": () => [201, ROOM],
     });
     render(<RoomsApp />);
@@ -49,11 +69,28 @@ describe("Private rooms", () => {
     expect(post.body).toEqual({ topic: "animals", level: "A1", direction: "VI_TO_EN" });
     expect(post.headers["X-CSRF-TOKEN"]).toBe("t-1");
 
-    current = [
-      200,
-      { ...ROOM, state: "FULL", guest: { nickname: "Lửa Đỏ", avatarKey: "avatar-1", ready: true } },
-    ];
-    expect(await screen.findByText(/Lửa Đỏ/, {}, { timeout: 3000 })).toBeTruthy();
+    FakeSocket.last.emit("ROOM_UPDATED", {
+      ...ROOM,
+      state: "FULL",
+      guest: { nickname: "Lửa Đỏ", avatarKey: "avatar-1", ready: true },
+    });
+    expect(await screen.findByText(/Lửa Đỏ/)).toBeTruthy();
+    expect(FakeSocket.last.url).toBe("ws://localhost:8080/ws");
+  });
+
+  it("returns a removed guest to the room form with an explanation", async () => {
+    fakeBackend({
+      "GET /api/v1/me": () => [200, ME],
+      "GET /api/v1/practice/options": () => [200, OPTIONS],
+      "GET /api/v1/rooms/current": () => [200, { ...ROOM, you: "GUEST" }],
+    });
+    render(<RoomsApp />);
+    await screen.findByRole("heading", { name: "Phòng ABC234" });
+
+    FakeSocket.last.emit("ROOM_LEFT", null);
+
+    expect((await screen.findByRole("alert")).textContent).toMatch("không còn ở trong phòng");
+    expect(FakeSocket.last.closed).toBe(true);
   });
 
   it("explains a wrong room code", async () => {

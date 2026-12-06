@@ -384,6 +384,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 
 > **Trạng thái 2026-12-07:** ✅ ADR-004 đã duyệt. 🟡 M4.3 phòng riêng: domain `room` (mã 6 ký tự, tối đa 2 người, chủ phòng đổi cấu hình/mời khách ra, sẵn sàng, tự đóng 15/30 phút) + REST [[ROOM_API]] + trang `/rooms` (lobby hỏi lại mỗi 2 giây). Test thuần 85/85 và frontend 23/23 xanh trong cloud; chờ `gradlew test` (RoomApiIntegrationTest). Tiếp theo: M4.4 WebSocket.
 
+> **Trạng thái 2026-12-07 (2):** ✅ M4.3 xanh (`gradlew test` 107/107). Đã duyệt dependency `spring-boot-starter-websocket`. 🟡 M4.4: cổng WebSocket `/ws` (envelope ADR-011, kiểm tra Origin + cookie phiên), lobby nhận `ROOM_UPDATED`/`ROOM_LEFT` thay cho hỏi lại mỗi 2 giây — [[ROOM_API]]. Frontend 24/24 xanh trong cloud; chờ `gradlew test`. Tiếp theo: M5 trận đấu (vertical slice).
+
 ADR-002 (auth) và ADR-011 (contract) → auth tối thiểu → room (mã khó đoán, có hạn, tối đa 2 người, ready, host config) → WebSocket gateway (auth, envelope, sequence, rate limit) → snapshot và reconnect → test với 2 client.
 **Skills:** TDD, systematic-debugging, Graphify (phân tích dependency giữa module).
 

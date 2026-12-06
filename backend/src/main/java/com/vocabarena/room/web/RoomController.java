@@ -1,10 +1,9 @@
 package com.vocabarena.room.web;
 
-import com.vocabarena.identity.Account;
 import com.vocabarena.question.TranslationDirection;
-import com.vocabarena.room.Room;
 import com.vocabarena.room.RoomConfig;
 import com.vocabarena.room.RoomException;
+import com.vocabarena.room.web.RoomService.RoomView;
 import com.vocabarena.vocabulary.CefrLevel;
 import java.util.Map;
 import java.util.UUID;
@@ -43,42 +42,35 @@ public class RoomController {
     record ReadyRequest(boolean ready) {
     }
 
-    record PlayerView(String nickname, String avatarKey, boolean ready) {
-    }
-
-    record RoomView(String code, Room.State state, String you, PlayerView host, PlayerView guest, String topic,
-                    CefrLevel level, TranslationDirection direction, boolean bothReady) {
-    }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     RoomView create(Authentication auth, @RequestBody ConfigRequest body) {
-        return view(rooms.create(me(auth), body.toConfig()), me(auth));
+        return rooms.create(me(auth), body.toConfig());
     }
 
     @PostMapping("/join")
     RoomView join(Authentication auth, @RequestBody JoinRequest body) {
-        return view(rooms.join(me(auth), body.code()), me(auth));
+        return rooms.join(me(auth), body.code());
     }
 
     @GetMapping("/current")
     RoomView current(Authentication auth) {
-        return view(rooms.current(me(auth)), me(auth));
+        return rooms.current(me(auth));
     }
 
     @PutMapping("/current/config")
     RoomView configure(Authentication auth, @RequestBody ConfigRequest body) {
-        return view(rooms.configure(me(auth), body.toConfig()), me(auth));
+        return rooms.configure(me(auth), body.toConfig());
     }
 
     @PostMapping("/current/ready")
     RoomView ready(Authentication auth, @RequestBody ReadyRequest body) {
-        return view(rooms.ready(me(auth), body.ready()), me(auth));
+        return rooms.ready(me(auth), body.ready());
     }
 
     @PostMapping("/current/remove-guest")
     RoomView removeGuest(Authentication auth) {
-        return view(rooms.removeGuest(me(auth)), me(auth));
+        return rooms.removeGuest(me(auth));
     }
 
     @PostMapping("/current/leave")
@@ -89,19 +81,6 @@ public class RoomController {
 
     private static UUID me(Authentication auth) {
         return UUID.fromString(auth.getName());
-    }
-
-    private RoomView view(Room room, UUID me) {
-        UUID host = room.host();
-        UUID guest = room.guest();
-        RoomConfig c = room.config();
-        return new RoomView(room.code(), room.state(), me.equals(host) ? "HOST" : "GUEST", player(room, host),
-                guest == null ? null : player(room, guest), c.topic(), c.level(), c.direction(), room.bothReady());
-    }
-
-    private PlayerView player(Room room, UUID id) {
-        Account a = rooms.account(id);
-        return new PlayerView(a.nickname(), a.avatarKey(), room.isReady(id));
     }
 
     @ExceptionHandler(RoomException.class)

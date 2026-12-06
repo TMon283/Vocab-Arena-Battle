@@ -30,6 +30,8 @@ dependencies {
     // ADR-016: plain JDBC + Flyway migrations on PostgreSQL
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
+    // ADR-011 / M4.4: realtime gateway (plain WebSocket, no STOMP), approved 2026-12-07
+    implementation("org.springframework.boot:spring-boot-starter-websocket")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
 

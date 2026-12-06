@@ -2,14 +2,21 @@ package com.vocabarena.room.web;
 
 import com.vocabarena.identity.Account;
 import com.vocabarena.identity.web.AccountService;
+import com.vocabarena.question.TranslationDirection;
 import com.vocabarena.room.Room;
 import com.vocabarena.room.RoomConfig;
 import com.vocabarena.room.RoomException;
 import com.vocabarena.room.RoomRegistry;
+import com.vocabarena.vocabulary.CefrLevel;
 import com.vocabarena.vocabulary.jdbc.VocabularyRepository;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,53 +27,119 @@ public class RoomService {
         private static final long serialVersionUID = 1L;
     }
 
+    public record PlayerView(String nickname, String avatarKey, boolean ready) {
+    }
+
+    /** What one player sees of a room. Never contains account ids. */
+    public record RoomView(String code, Room.State state, String you, PlayerView host, PlayerView guest, String topic,
+                           CefrLevel level, TranslationDirection direction, boolean bothReady) {
+    }
+
+    /** Published after every room change; the realtime gateway pushes the new state to these accounts. */
+    public record RoomsChanged(Set<UUID> accounts) {
+    }
+
     private final RoomRegistry rooms = new RoomRegistry(new SecureRandom());
     private final AccountService accounts;
     private final VocabularyRepository vocabulary;
+    private final ApplicationEventPublisher events;
 
-    public RoomService(AccountService accounts, VocabularyRepository vocabulary) {
+    public RoomService(AccountService accounts, VocabularyRepository vocabulary, ApplicationEventPublisher events) {
         this.accounts = accounts;
         this.vocabulary = vocabulary;
+        this.events = events;
     }
 
-    public Room create(UUID host, RoomConfig config) {
+    public RoomView create(UUID host, RoomConfig config) {
         requireProfile(host);
-        return rooms.create(host, playable(config), Instant.now());
+        RoomConfig playable = playable(config);
+        return change(host, () -> rooms.create(host, playable, Instant.now()));
     }
 
-    public Room join(UUID account, String code) {
+    public RoomView join(UUID account, String code) {
         requireProfile(account);
-        return rooms.join(code, account, Instant.now());
+        return change(account, () -> rooms.join(code, account, Instant.now()));
     }
 
-    public Room current(UUID account) {
-        return rooms.current(account, Instant.now()).orElseThrow(() -> new RoomException(RoomException.Reason.NOT_FOUND));
+    public RoomView current(UUID account) {
+        return view(currentRoom(account), account);
     }
 
-    public Room configure(UUID account, RoomConfig config) {
-        Room room = current(account);
-        room.configure(account, playable(config), Instant.now());
-        return room;
+    /** The account's room as it sees it, or empty when it is not in a room. */
+    public Optional<RoomView> viewFor(UUID account) {
+        return rooms.current(account, Instant.now()).map(room -> view(room, account));
     }
 
-    public Room ready(UUID account, boolean ready) {
-        Room room = current(account);
-        room.setReady(account, ready, Instant.now());
-        return room;
+    public RoomView configure(UUID account, RoomConfig config) {
+        RoomConfig playable = playable(config);
+        return change(account, () -> {
+            Room room = currentRoom(account);
+            room.configure(account, playable, Instant.now());
+            return room;
+        });
     }
 
-    public Room removeGuest(UUID account) {
-        Room room = current(account);
-        room.removeGuest(account, Instant.now());
-        return room;
+    public RoomView ready(UUID account, boolean ready) {
+        return change(account, () -> {
+            Room room = currentRoom(account);
+            room.setReady(account, ready, Instant.now());
+            return room;
+        });
+    }
+
+    public RoomView removeGuest(UUID account) {
+        return change(account, () -> {
+            Room room = currentRoom(account);
+            room.removeGuest(account, Instant.now());
+            return room;
+        });
     }
 
     public void leave(UUID account) {
-        rooms.leave(account, Instant.now());
+        change(account, () -> {
+            rooms.leave(account, Instant.now());
+            return null;
+        });
     }
 
-    public Account account(UUID id) {
-        return accounts.get(id);
+    /** Runs a room operation, then tells everyone who was or is now in the touched rooms. */
+    private RoomView change(UUID me, Supplier<Room> operation) {
+        Set<UUID> affected = new HashSet<>();
+        affected.add(me);
+        rooms.current(me, Instant.now()).ifPresent(room -> addMembers(affected, room));
+        Room room = operation.get();
+        if (room != null) {
+            addMembers(affected, room);
+        }
+        events.publishEvent(new RoomsChanged(affected));
+        return room == null ? null : view(room, me);
+    }
+
+    private static void addMembers(Set<UUID> into, Room room) {
+        if (room.host() != null) {
+            into.add(room.host());
+        }
+        if (room.guest() != null) {
+            into.add(room.guest());
+        }
+    }
+
+    private Room currentRoom(UUID account) {
+        return rooms.current(account, Instant.now())
+                .orElseThrow(() -> new RoomException(RoomException.Reason.NOT_FOUND));
+    }
+
+    private RoomView view(Room room, UUID me) {
+        UUID host = room.host();
+        UUID guest = room.guest();
+        RoomConfig c = room.config();
+        return new RoomView(room.code(), room.state(), me.equals(host) ? "HOST" : "GUEST", player(room, host),
+                guest == null ? null : player(room, guest), c.topic(), c.level(), c.direction(), room.bothReady());
+    }
+
+    private PlayerView player(Room room, UUID id) {
+        Account a = accounts.get(id);
+        return new PlayerView(a.nickname(), a.avatarKey(), room.isReady(id));
     }
 
     private void requireProfile(UUID account) {

@@ -13,6 +13,9 @@ server:
         # ADR-002: HttpOnly session cookie; set COOKIE_SECURE=true behind HTTPS
         same-site: lax
         secure: ${COOKIE_SECURE:false}
+vocab-arena:
+  # Only this site may open the /ws WebSocket with the player's cookie (ADR-011, M4.4)
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
 # Google sign-in (ADR-002) is enabled only when these environment variables are set (see .env.example):
 #   SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID / _CLIENT_SECRET / _REDIRECT_URI
 

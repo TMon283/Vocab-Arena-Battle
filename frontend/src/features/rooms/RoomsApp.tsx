@@ -1,15 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authApi, AuthError } from "@/features/auth/api";
 import { avatarOf } from "@/features/auth/avatars";
 import { practiceApi, type Bucket, type Direction } from "@/features/practice/api";
 import styles from "@/features/practice/practice.module.css";
 import { roomsApi, type Player, type RoomView } from "./api";
 
-// shortcut: lobby polls every 2 s, replace with the WebSocket gateway in M4.4 (ADR-011).
-export const POLL_MS = 2000;
+/** Realtime gateway (ADR-011). Dev: the browser talks to Spring directly; cookies ignore the port. */
+export const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8080/ws";
+// shortcut: fixed 2 s reconnect delay, add backoff if many players reconnect at once.
+export const RETRY_MS = 2000;
 
 const TOPIC_NAMES: Record<string, string> = { animals: "Động vật", food: "Đồ ăn" };
 const DIRECTION_NAMES: Record<Direction, string> = {
@@ -56,28 +58,48 @@ export default function RoomsApp() {
     })().catch((e) => setError(message(e)));
   }, [router]);
 
+  const busyRef = useRef(false);
   const inRoom = room !== null;
   useEffect(() => {
     if (!inRoom) return;
-    const timer = setInterval(() => {
-      roomsApi.current().then(setRoom, (e) => {
-        if (e instanceof AuthError && e.status === 404) {
+    let socket: WebSocket;
+    let retry: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const connect = () => {
+      socket = new WebSocket(WS_URL);
+      socket.onmessage = (message) => {
+        const event = JSON.parse(String(message.data)) as { eventType: string; payload: RoomView };
+        if (event.eventType === "ROOM_UPDATED") {
+          setRoom(event.payload);
+        } else if (event.eventType === "ROOM_LEFT" && !busyRef.current) {
+          // Our own leave is answered by the REST call; this one came from the host or a timeout.
           setRoom(null);
           setError("Bạn không còn ở trong phòng.");
         }
-      });
-    }, POLL_MS);
-    return () => clearInterval(timer);
+      };
+      // The server sends the current state on every connect, so a reconnect also resyncs.
+      socket.onclose = () => {
+        if (!stopped) retry = setTimeout(connect, RETRY_MS);
+      };
+    };
+    connect();
+    return () => {
+      stopped = true;
+      clearTimeout(retry);
+      socket.close();
+    };
   }, [inRoom]);
 
   async function act(action: () => Promise<RoomView | void>) {
     setBusy(true);
+    busyRef.current = true;
     setError("");
     try {
       setRoom((await action()) ?? null);
     } catch (e) {
       setError(message(e));
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
