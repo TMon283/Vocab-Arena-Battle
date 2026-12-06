@@ -1,0 +1,181 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { authApi, AuthError } from "@/features/auth/api";
+import { avatarOf } from "@/features/auth/avatars";
+import { practiceApi, type Bucket, type Direction } from "@/features/practice/api";
+import styles from "@/features/practice/practice.module.css";
+import { roomsApi, type Player, type RoomView } from "./api";
+
+// shortcut: lobby polls every 2 s, replace with the WebSocket gateway in M4.4 (ADR-011).
+export const POLL_MS = 2000;
+
+const TOPIC_NAMES: Record<string, string> = { animals: "Động vật", food: "Đồ ăn" };
+const DIRECTION_NAMES: Record<Direction, string> = {
+  EN_TO_VI: "Anh → Việt",
+  VI_TO_EN: "Việt → Anh",
+};
+
+function message(e: unknown) {
+  return e instanceof AuthError ? e.message : "Đã có lỗi xảy ra. Hãy thử lại.";
+}
+
+function PlayerCard({ label, player }: { label: string; player: Player | null }) {
+  if (!player) return <li>{label}: đang chờ người chơi…</li>;
+  const avatar = avatarOf(player.avatarKey);
+  return (
+    <li>
+      {label}: <span aria-hidden="true">{avatar.icon}</span> {player.nickname} —{" "}
+      {player.ready ? "Sẵn sàng" : "Chưa sẵn sàng"}
+    </li>
+  );
+}
+
+export default function RoomsApp() {
+  const router = useRouter();
+  const [loaded, setLoaded] = useState(false);
+  const [room, setRoom] = useState<RoomView | null>(null);
+  const [buckets, setBuckets] = useState<Bucket[]>([]);
+  const [bucket, setBucket] = useState("");
+  const [direction, setDirection] = useState<Direction>("EN_TO_VI");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const me = await authApi.me();
+      if (!me) return router.replace("/login");
+      if (me.needsProfile) return router.replace("/profile");
+      const list = await practiceApi.options();
+      setBuckets(list);
+      if (list.length > 0) setBucket(`${list[0].topic}|${list[0].level}`);
+      setRoom(await roomsApi.current().catch(() => null));
+      setLoaded(true);
+    })().catch((e) => setError(message(e)));
+  }, [router]);
+
+  const inRoom = room !== null;
+  useEffect(() => {
+    if (!inRoom) return;
+    const timer = setInterval(() => {
+      roomsApi.current().then(setRoom, (e) => {
+        if (e instanceof AuthError && e.status === 404) {
+          setRoom(null);
+          setError("Bạn không còn ở trong phòng.");
+        }
+      });
+    }, POLL_MS);
+    return () => clearInterval(timer);
+  }, [inRoom]);
+
+  async function act(action: () => Promise<RoomView | void>) {
+    setBusy(true);
+    setError("");
+    try {
+      setRoom((await action()) ?? null);
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const errorBox = error ? (
+    <p role="alert" className={styles.error}>
+      {error}
+    </p>
+  ) : null;
+
+  if (room) {
+    const host = room.you === "HOST";
+    const meReady = (host ? room.host : room.guest)?.ready ?? false;
+    return (
+      <section className={styles.panel}>
+        <h1>Phòng {room.code}</h1>
+        {errorBox}
+        <p>
+          {TOPIC_NAMES[room.topic] ?? room.topic} · {room.level} · {DIRECTION_NAMES[room.direction]}
+        </p>
+        <ul>
+          <PlayerCard label="Chủ phòng" player={room.host} />
+          <PlayerCard label="Khách" player={room.guest} />
+        </ul>
+        {room.bothReady && <p role="status">Cả hai đã sẵn sàng!</p>}
+        <button
+          className={styles.primary}
+          onClick={() => act(() => roomsApi.ready(!meReady))}
+          disabled={busy || !room.guest}
+        >
+          {meReady ? "Hủy sẵn sàng" : "Sẵn sàng"}
+        </button>
+        {host && room.guest && (
+          <button onClick={() => act(roomsApi.removeGuest)} disabled={busy}>
+            Mời khách ra
+          </button>
+        )}
+        <button onClick={() => act(roomsApi.leave)} disabled={busy}>
+          Rời phòng
+        </button>
+      </section>
+    );
+  }
+
+  if (!loaded) return <section className={styles.panel}>{errorBox ?? <p>Đang tải…</p>}</section>;
+
+  return (
+    <section className={styles.panel}>
+      <h1>Phòng riêng</h1>
+      {errorBox}
+      <h2>Tạo phòng</h2>
+      <label className={styles.field}>
+        Chủ đề và cấp độ
+        <select
+          value={bucket}
+          onChange={(e) => setBucket(e.target.value)}
+          disabled={!buckets.length}
+        >
+          {buckets.map((b) => (
+            <option key={`${b.topic}|${b.level}`} value={`${b.topic}|${b.level}`}>
+              {TOPIC_NAMES[b.topic] ?? b.topic} · {b.level}
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset className={styles.field}>
+        <legend>Chiều dịch</legend>
+        {(Object.keys(DIRECTION_NAMES) as Direction[]).map((d) => (
+          <label key={d} className={styles.radio}>
+            <input
+              type="radio"
+              name="direction"
+              value={d}
+              checked={direction === d}
+              onChange={() => setDirection(d)}
+            />
+            {DIRECTION_NAMES[d]}
+          </label>
+        ))}
+      </fieldset>
+      <button
+        className={styles.primary}
+        onClick={() => {
+          const [topic, level] = bucket.split("|");
+          act(() => roomsApi.create(topic, level, direction));
+        }}
+        disabled={!bucket || busy}
+      >
+        Tạo phòng
+      </button>
+      <h2>Vào phòng</h2>
+      <label className={styles.field}>
+        Mã phòng
+        <input value={code} onChange={(e) => setCode(e.target.value)} maxLength={10} />
+      </label>
+      <button onClick={() => act(() => roomsApi.join(code))} disabled={!code.trim() || busy}>
+        Vào phòng
+      </button>
+    </section>
+  );
+}

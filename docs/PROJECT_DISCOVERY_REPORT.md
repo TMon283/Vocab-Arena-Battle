@@ -382,6 +382,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 
 > **Trạng thái 2026-12-06:** ✅ ADR-002, ADR-011 đã duyệt. 🟡 M4.1 tài khoản (backend) đã viết code: đăng ký/đăng nhập/đăng xuất, Google (tùy chọn), cookie phiên, CSRF, khóa tạm khi sai mật khẩu — [[AUTH_API]]. ✅ `gradlew test` 95/95 xanh (23:54). ✅ M4.2 giao diện `/login`, `/register`, `/profile` + thanh tài khoản (20/20 test frontend xanh trong cloud). Tiếp theo: M4.3 phòng chơi → M4.4 WebSocket.
 
+> **Trạng thái 2026-12-07:** ✅ ADR-004 đã duyệt. 🟡 M4.3 phòng riêng: domain `room` (mã 6 ký tự, tối đa 2 người, chủ phòng đổi cấu hình/mời khách ra, sẵn sàng, tự đóng 15/30 phút) + REST [[ROOM_API]] + trang `/rooms` (lobby hỏi lại mỗi 2 giây). Test thuần 85/85 và frontend 23/23 xanh trong cloud; chờ `gradlew test` (RoomApiIntegrationTest). Tiếp theo: M4.4 WebSocket.
+
 ADR-002 (auth) và ADR-011 (contract) → auth tối thiểu → room (mã khó đoán, có hạn, tối đa 2 người, ready, host config) → WebSocket gateway (auth, envelope, sequence, rate limit) → snapshot và reconnect → test với 2 client.
 **Skills:** TDD, systematic-debugging, Graphify (phân tích dependency giữa module).
 

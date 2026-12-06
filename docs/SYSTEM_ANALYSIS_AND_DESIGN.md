@@ -715,7 +715,7 @@ Status of each ADR is tracked in `docs/adr/ADR_INDEX.md`.
 - ADR-001: Confirm existing repository and final stack. — **Accepted 2026-12-06**
 - ADR-002: Authentication provider and guest access policy. — **Accepted 2026-12-06: login name + password (no email) and Google sign-in (store only `sub`); guests may use solo practice, 1v1 requires sign-in; no account linking in MVP**
 - ADR-003: Disconnect grace period, forfeit and abandonment result.
-- ADR-004: Room expiry, host transfer and rematch lifecycle.
+- ADR-004: Room expiry, host transfer and rematch lifecycle. — **Accepted 2026-12-07: 6-char code, sign-in + profile required, host transfer, host can remove guest, expiry 15/30/10 min, rematch in same room**
 - ADR-005: Final vocabulary source, editorial workflow and CEFR mapping. — **Accepted 2026-12-06: CEFR-J v1.5 headwords/levels + project-written Vietnamese meanings, CSV content with DRAFT/PUBLISHED review**
 - ADR-006: Hosting, database provider, asset CDN and expected concurrent users.
 - ADR-007: Whether public matchmaking is in MVP; default recommendation is private rooms only.

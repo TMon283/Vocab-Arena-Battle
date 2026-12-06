@@ -21,6 +21,7 @@ updated: 2026-12-06
 - [[ADR_INDEX|Vocab Arena — Architecture Decision Records]]
   - [[ADR-001-technology-stack|ADR-001 Technology stack]] ✅
   - [[ADR-002-authentication|ADR-002 Authentication]] ✅
+  - [[ADR-004-room-lifecycle|ADR-004 Room lifecycle]] ✅
   - [[ADR-005-vocabulary-source|ADR-005 Vocabulary source]] ✅
   - [[ADR-009-translation-direction|ADR-009 Translation direction]] ✅
   - [[ADR-010-question-timer-start|ADR-010 Question timer start]] ✅
@@ -68,3 +69,5 @@ updated: 2026-12-06
 | 2026-12-06 | ADR-011 realtime contract accepted | Claude |
 | 2026-12-06 | M4.1 accounts backend (register/login/Google, session cookie, CSRF) + AUTH_API | Claude |
 | 2026-12-06 | M4.1 verified (95/95); M4.2 login/register/profile UI | Claude |
+| 2026-12-07 | ADR-004 room lifecycle proposed | Claude |
+| 2026-12-07 | ADR-004 accepted; M4.3 private rooms (domain, REST, /rooms lobby) + ROOM_API | Claude |

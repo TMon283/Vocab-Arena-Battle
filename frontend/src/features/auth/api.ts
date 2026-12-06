@@ -21,7 +21,7 @@ export class AuthError extends Error {
 const NETWORK = "Không kết nối được máy chủ. Hãy thử lại sau.";
 const DEFAULT = "Máy chủ đang gặp lỗi. Hãy thử lại sau.";
 
-async function call<T>(
+export async function call<T>(
   method: string,
   url: string,
   body?: unknown,

@@ -11,6 +11,9 @@ export default function Home() {
       <Link className={styles.cta} href="/practice">
         Luyện tập một mình
       </Link>
+      <Link className={styles.cta} href="/rooms">
+        Phòng riêng (1v1)
+      </Link>
     </main>
   );
 }
