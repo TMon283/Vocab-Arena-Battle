@@ -392,6 +392,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 
 > **Trạng thái 2026-12-07 (4):** ✅ M5.1 xanh (113/113). 🟡 M5.2: trả lời qua WebSocket (`BATTLE_ANSWER_SUBMIT` + `requestId`), sự kiện trận theo tên GDD §8.3 gửi riêng cho từng người (YOU/OPPONENT, không lộ đáp án câu sau, không lộ account id), `BATTLE_STATE` khi kết nối lại, `BATTLE_RESULT` kèm danh sách ôn tập — [[BATTLE_API]]. Chờ `gradlew test` (trận đủ 15 câu qua WebSocket). Tiếp theo: M5.3 giao diện trận đấu và màn kết quả.
 
+> **Trạng thái 2026-12-07 (5):** ✅ M5.2 xanh (114/114). ✅ M5.3 giao diện trận đấu (đồ họa tạm bằng chữ): đếm ngược 3 giây, câu hỏi + 4 đáp án, đồng hồ 12 giây theo giờ máy chủ, choáng 3 giây, combo x/3, dòng hiệu ứng đòn cơ bản và chiêu cuối, tiến độ đối thủ, màn kết quả (thắng/thua/hòa, bảng số liệu, danh sách từ cần ôn) và nút "Đấu lại". Frontend 30/30 xanh, lint, tsc và build sạch. **➡️ MVP đầu tiên chơi được.** Tiếp theo: M6 chọn nhân vật.
+
 ADR-002 (auth) và ADR-011 (contract) → auth tối thiểu → room (mã khó đoán, có hạn, tối đa 2 người, ready, host config) → WebSocket gateway (auth, envelope, sequence, rate limit) → snapshot và reconnect → test với 2 client.
 **Skills:** TDD, systematic-debugging, Graphify (phân tích dependency giữa module).
 

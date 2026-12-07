@@ -16,11 +16,23 @@ class FakeSocket {
   onmessage: ((m: { data: string }) => void) | null = null;
   onclose: (() => void) | null = null;
   closed = false;
+  sent: string[] = [];
+  static sequence = 0;
   constructor(readonly url: string) {
     FakeSocket.last = this;
   }
   emit(eventType: string, payload: unknown) {
-    act(() => this.onmessage?.({ data: JSON.stringify({ version: 1, eventType, payload }) }));
+    const envelope = {
+      version: 1,
+      eventType,
+      sequence: ++FakeSocket.sequence,
+      serverTimestamp: new Date().toISOString(),
+      payload,
+    };
+    act(() => this.onmessage?.({ data: JSON.stringify(envelope) }));
+  }
+  send(data: string) {
+    this.sent.push(data);
   }
   close() {
     this.closed = true;
@@ -113,5 +125,82 @@ describe("Private rooms", () => {
     render(<RoomsApp />);
 
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/profile"));
+  });
+
+  it("plays the battle over the socket and shows the result with a rematch button", async () => {
+    const GUEST = { nickname: "Lửa Đỏ", avatarKey: "avatar-1", ready: false };
+    const calls = fakeBackend({
+      "GET /api/v1/me": () => [200, ME],
+      "GET /api/v1/practice/options": () => [200, OPTIONS],
+      "GET /api/v1/rooms/current": () => [200, { ...ROOM, state: "IN_MATCH", guest: GUEST }],
+      "POST /api/v1/rooms/current/ready": () => [200, ROOM],
+    });
+    render(<RoomsApp />);
+    await screen.findByRole("region", { name: "Trận đấu" });
+    const socket = FakeSocket.last;
+    const soon = new Date(Date.now() + 12000).toISOString();
+    const q1 = {
+      number: 1,
+      prompt: "cat",
+      options: [
+        { id: "a", text: "con mèo" },
+        { id: "b", text: "con chó" },
+      ],
+      deadline: soon,
+    };
+    socket.emit("BATTLE_STATE", {
+      status: "IN_PROGRESS",
+      startsAt: soon,
+      yourStatus: "ANSWERING",
+      yourCorrect: 0,
+      yourStreak: 0,
+      stunEndsAt: null,
+      question: q1,
+      opponentStatus: "ANSWERING",
+      opponentCorrect: 0,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "con mèo" }));
+    expect(JSON.parse(socket.sent[0])).toMatchObject({
+      type: "BATTLE_ANSWER_SUBMIT",
+      questionNumber: 1,
+      optionId: "a",
+    });
+    expect((screen.getByRole("button", { name: "con chó" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+
+    socket.emit("ANSWER_RESULT", { questionNumber: 1, outcome: "CORRECT", correctOptionId: "a" });
+    socket.emit("BASIC_ATTACK_EVENT", { side: "YOU", questionNumber: 1 });
+    socket.emit("QUESTION_STARTED", { ...q1, number: 2, prompt: "dog" });
+    expect(screen.getByText("Câu 1: Chính xác!")).toBeTruthy();
+    expect(screen.getByText("⚔️ Bạn tấn công!")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "dog" })).toBeTruthy();
+
+    const stats = { correct: 14, wrong: 1, timeout: 0, longestStreak: 9, completionTimeMs: 61200 };
+    socket.emit("BATTLE_RESULT", {
+      outcome: "WIN",
+      you: stats,
+      opponent: { ...stats, correct: 10 },
+      review: [
+        {
+          questionNumber: 7,
+          prompt: "fish",
+          correctText: "con cá",
+          yourText: "con gà",
+          outcome: "WRONG",
+        },
+      ],
+    });
+    socket.emit("ROOM_UPDATED", { ...ROOM, state: "AFTER_MATCH", guest: GUEST });
+
+    expect(await screen.findByText("🏆 Chiến thắng!")).toBeTruthy();
+    expect(screen.getByText("fish → con cá (bạn chọn: con gà)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đấu lại" }));
+    await vi.waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/v1/rooms/current/ready")?.body).toEqual({
+        ready: true,
+      }),
+    );
   });
 });

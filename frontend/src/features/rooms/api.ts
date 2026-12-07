@@ -10,7 +10,7 @@ export interface Player {
 
 export interface RoomView {
   code: string;
-  state: "OPEN" | "FULL" | "CLOSED";
+  state: "OPEN" | "FULL" | "IN_MATCH" | "AFTER_MATCH" | "CLOSED";
   you: "HOST" | "GUEST";
   host: Player;
   guest: Player | null;

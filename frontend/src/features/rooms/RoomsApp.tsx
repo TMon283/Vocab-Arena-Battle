@@ -6,6 +6,9 @@ import { authApi, AuthError } from "@/features/auth/api";
 import { avatarOf } from "@/features/auth/avatars";
 import { practiceApi, type Bucket, type Direction } from "@/features/practice/api";
 import styles from "@/features/practice/practice.module.css";
+import BattleView from "@/features/battle/BattleView";
+import { battleReducer, EMPTY, type BattleState, type Envelope } from "@/features/battle/battle";
+import ResultPanel from "@/features/battle/ResultPanel";
 import { roomsApi, type Player, type RoomView } from "./api";
 
 /** Realtime gateway (ADR-011). Dev: the browser talks to Spring directly; cookies ignore the port. */
@@ -58,6 +61,8 @@ export default function RoomsApp() {
     })().catch((e) => setError(message(e)));
   }, [router]);
 
+  const [battle, setBattle] = useState<BattleState>(EMPTY);
+  const socketRef = useRef<WebSocket | null>(null);
   const busyRef = useRef(false);
   const inRoom = room !== null;
   useEffect(() => {
@@ -67,9 +72,12 @@ export default function RoomsApp() {
     let stopped = false;
     const connect = () => {
       socket = new WebSocket(WS_URL);
+      socketRef.current = socket;
       socket.onmessage = (message) => {
-        const event = JSON.parse(String(message.data)) as { eventType: string; payload: RoomView };
-        if (event.eventType === "ROOM_UPDATED") {
+        const event = JSON.parse(String(message.data)) as Envelope;
+        if (!event.eventType.startsWith("ROOM_")) {
+          setBattle((b) => battleReducer(b, event, Date.now()));
+        } else if (event.eventType === "ROOM_UPDATED") {
           setRoom(event.payload);
         } else if (event.eventType === "ROOM_LEFT" && !busyRef.current) {
           // Our own leave is answered by the REST call; this one came from the host or a timeout.
@@ -89,6 +97,20 @@ export default function RoomsApp() {
       socket.close();
     };
   }, [inRoom]);
+
+  function answer(optionId: string) {
+    const question = battle.question;
+    if (!question || battle.pending) return;
+    setBattle((b) => ({ ...b, pending: true }));
+    socketRef.current?.send(
+      JSON.stringify({
+        type: "BATTLE_ANSWER_SUBMIT",
+        requestId: crypto.randomUUID(), // a resend after a network hiccup is never scored twice
+        questionNumber: question.number,
+        optionId,
+      }),
+    );
+  }
 
   async function act(action: () => Promise<RoomView | void>) {
     setBusy(true);
@@ -113,10 +135,25 @@ export default function RoomsApp() {
   if (room) {
     const host = room.you === "HOST";
     const meReady = (host ? room.host : room.guest)?.ready ?? false;
+    const opponentName = (host ? room.guest : room.host)?.nickname ?? "Đối thủ";
+    if (room.state === "IN_MATCH") {
+      return (
+        <BattleView
+          battle={battle}
+          you={(host ? room.host : room.guest)?.nickname ?? "Bạn"}
+          opponent={opponentName}
+          onAnswer={answer}
+        />
+      );
+    }
+    const afterMatch = room.state === "AFTER_MATCH";
     return (
       <section className={styles.panel}>
         <h1>Phòng {room.code}</h1>
         {errorBox}
+        {afterMatch && battle.result && (
+          <ResultPanel result={battle.result} opponent={opponentName} />
+        )}
         <p>
           {TOPIC_NAMES[room.topic] ?? room.topic} · {room.level} · {DIRECTION_NAMES[room.direction]}
         </p>
@@ -124,13 +161,12 @@ export default function RoomsApp() {
           <PlayerCard label="Chủ phòng" player={room.host} />
           <PlayerCard label="Khách" player={room.guest} />
         </ul>
-        {room.bothReady && <p role="status">Cả hai đã sẵn sàng!</p>}
         <button
           className={styles.primary}
           onClick={() => act(() => roomsApi.ready(!meReady))}
           disabled={busy || !room.guest}
         >
-          {meReady ? "Hủy sẵn sàng" : "Sẵn sàng"}
+          {meReady ? "Hủy sẵn sàng" : afterMatch ? "Đấu lại" : "Sẵn sàng"}
         </button>
         {host && room.guest && (
           <button onClick={() => act(roomsApi.removeGuest)} disabled={busy}>

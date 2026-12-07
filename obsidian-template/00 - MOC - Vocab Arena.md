@@ -78,3 +78,4 @@ updated: 2026-12-07
 | 2026-12-07 | M4.4 verified (109/109); ADR-003 accepted (option A); M5 E2E in browser deferred to M9 | Claude |
 | 2026-12-07 | M5.1 battle backend: match start/finish, server clock, V3 match tables, rematch | Claude |
 | 2026-12-07 | M5.1 verified (113/113); M5.2 battle over WebSocket + BATTLE_API | Claude |
+| 2026-12-07 | M5.2 verified (114/114); M5.3 battle + result UI (first playable MVP) | Claude |
