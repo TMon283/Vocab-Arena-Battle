@@ -79,11 +79,9 @@ class RoomApiIntegrationTest {
         assertEquals(403, guest.send("PUT", "/api/v1/rooms/current/config", FIXTURE).statusCode());
         host.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
         HttpResponse<String> both = guest.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
-        assertTrue(both.body().contains("\"bothReady\":true"), both.body());
-
-        HttpResponse<String> reconfigured = host.send("PUT", "/api/v1/rooms/current/config",
-                "{\"topic\":\"test-fixture\",\"level\":\"A1\",\"direction\":\"VI_TO_EN\"}");
-        assertTrue(reconfigured.body().contains("\"bothReady\":false"), reconfigured.body());
+        assertTrue(both.body().contains("\"state\":\"IN_MATCH\""), "both ready starts the match: " + both.body());
+        assertEquals(409, host.send("PUT", "/api/v1/rooms/current/config", FIXTURE).statusCode(),
+                "the config is frozen during the match");
     }
 
     @Test

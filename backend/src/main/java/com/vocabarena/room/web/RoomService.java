@@ -1,7 +1,9 @@
 package com.vocabarena.room.web;
 
+import com.vocabarena.battle.web.BattleService;
 import com.vocabarena.identity.Account;
 import com.vocabarena.identity.web.AccountService;
+import com.vocabarena.question.QuizQuestion;
 import com.vocabarena.question.TranslationDirection;
 import com.vocabarena.room.Room;
 import com.vocabarena.room.RoomConfig;
@@ -12,11 +14,13 @@ import com.vocabarena.vocabulary.jdbc.VocabularyRepository;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -43,11 +47,14 @@ public class RoomService {
     private final AccountService accounts;
     private final VocabularyRepository vocabulary;
     private final ApplicationEventPublisher events;
+    private final BattleService battles;
 
-    public RoomService(AccountService accounts, VocabularyRepository vocabulary, ApplicationEventPublisher events) {
+    public RoomService(AccountService accounts, VocabularyRepository vocabulary, ApplicationEventPublisher events,
+                       BattleService battles) {
         this.accounts = accounts;
         this.vocabulary = vocabulary;
         this.events = events;
+        this.battles = battles;
     }
 
     public RoomView create(UUID host, RoomConfig config) {
@@ -83,6 +90,12 @@ public class RoomService {
         return change(account, () -> {
             Room room = currentRoom(account);
             room.setReady(account, ready, Instant.now());
+            if (room.bothReady()) {
+                List<QuizQuestion> questions = battles.questionsFor(room.config()); // throws before the room enters IN_MATCH
+                if (room.startMatch(Instant.now())) {
+                    battles.start(room.host(), room.guest(), room.config(), questions, Instant.now());
+                }
+            }
             return room;
         });
     }
@@ -100,6 +113,13 @@ public class RoomService {
             rooms.leave(account, Instant.now());
             return null;
         });
+    }
+
+    /** The match result is known: the room goes to AFTER_MATCH, where both can ready up for a rematch. */
+    @EventListener
+    public void onMatchFinished(BattleService.MatchFinished finished) {
+        rooms.current(finished.host(), Instant.now()).ifPresent(room -> room.finishMatch(Instant.now()));
+        events.publishEvent(new RoomsChanged(Set.of(finished.host(), finished.guest())));
     }
 
     /** Runs a room operation, then tells everyone who was or is now in the touched rooms. */

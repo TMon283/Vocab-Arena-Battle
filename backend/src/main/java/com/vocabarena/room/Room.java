@@ -7,10 +7,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/** A private 1v1 room (ADR-004). Matches (IN_MATCH / AFTER_MATCH / rematch) are added in M5. */
+/** A private 1v1 room (ADR-004): lobby, match and rematch. Seats and config are frozen while a match runs (ADR-003). */
 public final class Room {
 
-    public enum State { OPEN, FULL, CLOSED }
+    public enum State { OPEN, FULL, IN_MATCH, AFTER_MATCH, CLOSED }
 
     private final String code;
     private final Set<UUID> removed = new HashSet<>();
@@ -48,6 +48,9 @@ public final class Room {
     }
 
     synchronized void leave(UUID account, Instant now) {
+        if (isMember(account)) {
+            requireNoMatch();
+        }
         if (account.equals(guest)) {
             guest = null;
         } else if (account.equals(host)) {
@@ -61,6 +64,7 @@ public final class Room {
 
     public synchronized void removeGuest(UUID by, Instant now) {
         requireHost(by);
+        requireNoMatch();
         if (guest != null) {
             removed.add(guest); // ADR-004 §6: a removed account cannot rejoin this room
             guest = null;
@@ -70,6 +74,7 @@ public final class Room {
 
     public synchronized void configure(UUID by, RoomConfig newConfig, Instant now) {
         requireHost(by);
+        requireNoMatch();
         config = newConfig;
         hostReady = guestReady = false; // ADR-004 §4: nobody starts a match they did not see
         lastActivity = now;
@@ -79,6 +84,7 @@ public final class Room {
         if (!isMember(account)) {
             throw new RoomException(Reason.NOT_MEMBER);
         }
+        requireNoMatch();
         if (guest == null) {
             throw new RoomException(Reason.NOT_FULL);
         }
@@ -90,9 +96,32 @@ public final class Room {
         lastActivity = now;
     }
 
+    /** Starts the match once both players are ready. Returns true for exactly one caller. */
+    public synchronized boolean startMatch(Instant now) {
+        if ((state != State.FULL && state != State.AFTER_MATCH) || !bothReady()) {
+            return false;
+        }
+        state = State.IN_MATCH;
+        hostReady = guestReady = false; // a rematch needs both players to press ready again (ADR-004 §8)
+        lastActivity = now;
+        return true;
+    }
+
+    public synchronized void finishMatch(Instant now) {
+        if (state == State.IN_MATCH) {
+            state = State.AFTER_MATCH;
+            lastActivity = now;
+        }
+    }
+
     synchronized boolean closeIfExpired(Instant now) {
-        Duration idle = state == State.OPEN ? Duration.ofMinutes(15) : Duration.ofMinutes(30);
-        if (state != State.CLOSED && lastActivity.plus(idle).isBefore(now)) {
+        Duration idle = switch (state) {
+            case OPEN -> Duration.ofMinutes(15);
+            case FULL -> Duration.ofMinutes(30);
+            case AFTER_MATCH -> Duration.ofMinutes(10);
+            case IN_MATCH, CLOSED -> null; // a match always ends by itself (ADR-003)
+        };
+        if (idle != null && lastActivity.plus(idle).isBefore(now)) {
             state = State.CLOSED;
         }
         return state == State.CLOSED;
@@ -133,6 +162,16 @@ public final class Room {
     private void requireHost(UUID by) {
         if (!by.equals(host) || state == State.CLOSED) {
             throw new RoomException(Reason.NOT_HOST);
+        }
+    }
+
+    synchronized boolean inMatch() {
+        return state == State.IN_MATCH;
+    }
+
+    private void requireNoMatch() {
+        if (state == State.IN_MATCH) {
+            throw new RoomException(Reason.IN_MATCH);
         }
     }
 

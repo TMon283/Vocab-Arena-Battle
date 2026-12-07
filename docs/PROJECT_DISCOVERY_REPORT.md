@@ -388,6 +388,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 
 > **Trạng thái 2026-12-07 (2):** ✅ M4.3 xanh (`gradlew test` 107/107). Đã duyệt dependency `spring-boot-starter-websocket`. 🟡 M4.4: cổng WebSocket `/ws` (envelope ADR-011, kiểm tra Origin + cookie phiên), lobby nhận `ROOM_UPDATED`/`ROOM_LEFT` thay cho hỏi lại mỗi 2 giây — [[ROOM_API]]. Frontend 24/24 xanh trong cloud; chờ `gradlew test`. Tiếp theo: M5 trận đấu (vertical slice).
 
+> **Trạng thái 2026-12-07 (3):** ✅ M4.4 xanh (109/109). ✅ ADR-003 duyệt (phương án A). 🟡 M5.1 backend trận đấu: phòng có thêm trạng thái `IN_MATCH`/`AFTER_MATCH` + đấu lại; `BattleService` tạo trận khi cả hai sẵn sàng (đếm ngược 3 giây), đồng hồ máy chủ chạy 200 ms/lần, lưu kết quả vào `V3__matches.sql` (matches, match_players, match_questions, match_answers). Test thuần 88/88 xanh trong cloud; chờ `gradlew test` (BattleIntegrationTest chơi đủ 15 câu). Tiếp theo: M5.2 lệnh trả lời và sự kiện trận qua WebSocket.
+
 ADR-002 (auth) và ADR-011 (contract) → auth tối thiểu → room (mã khó đoán, có hạn, tối đa 2 người, ready, host config) → WebSocket gateway (auth, envelope, sequence, rate limit) → snapshot và reconnect → test với 2 client.
 **Skills:** TDD, systematic-debugging, Graphify (phân tích dependency giữa module).
 

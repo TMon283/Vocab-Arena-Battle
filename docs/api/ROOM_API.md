@@ -8,7 +8,7 @@ Private 1v1 rooms. All endpoints need a signed-in session (401 otherwise) and a 
 | POST | `/api/v1/rooms/join` | `{code}` (case, spaces and dashes ignored) | 200 RoomView |
 | GET | `/api/v1/rooms/current` | – | 200 RoomView, 404 if not in a room |
 | PUT | `/api/v1/rooms/current/config` | `{topic, level, direction}` | 200 RoomView, host only, clears both ready flags |
-| POST | `/api/v1/rooms/current/ready` | `{ready}` | 200 RoomView, needs 2 players |
+| POST | `/api/v1/rooms/current/ready` | `{ready}` | 200 RoomView, needs 2 players. When both are ready the match starts (`state: IN_MATCH`, ready flags reset). In `AFTER_MATCH`, both ready again = rematch |
 | POST | `/api/v1/rooms/current/remove-guest` | – | 200 RoomView, host only; the guest cannot rejoin this room |
 | POST | `/api/v1/rooms/current/leave` | – | 204; if the host leaves, the guest becomes host |
 
@@ -22,7 +22,9 @@ RoomView (no account ids are ever sent):
  "guest":null,"topic":"animals","level":"A1","direction":"EN_TO_VI","bothReady":false}
 ```
 
-Errors `{"error": REASON}`: `NOT_FOUND`/`NOT_MEMBER` 404, `FULL`/`NOT_FULL` 409, `REMOVED`/`NOT_HOST`/`PROFILE_REQUIRED` 403, `TOO_MANY_ATTEMPTS` 429 (10 wrong codes per 5 min per account), `INVALID_CONFIG` 400.
+States: `OPEN` → `FULL` → `IN_MATCH` → `AFTER_MATCH` → (rematch → `IN_MATCH`) or `CLOSED`. During `IN_MATCH`, config, ready, remove-guest, leave, create and join all return 409 `IN_MATCH` ([[ADR-003-disconnect-and-abandonment|ADR-003]]: no leaving a match). `AFTER_MATCH` closes after 10 min idle.
+
+Errors `{"error": REASON}`: `NOT_FOUND`/`NOT_MEMBER` 404, `FULL`/`NOT_FULL`/`IN_MATCH` 409, `REMOVED`/`NOT_HOST`/`PROFILE_REQUIRED` 403, `TOO_MANY_ATTEMPTS` 429 (10 wrong codes per 5 min per account), `INVALID_CONFIG` 400.
 
 Rooms live in server memory: they close after 15 min idle (OPEN) or 30 min (FULL) and are lost on restart.
 

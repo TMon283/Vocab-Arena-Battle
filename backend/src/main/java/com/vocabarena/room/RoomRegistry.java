@@ -30,6 +30,7 @@ public final class RoomRegistry {
 
     public synchronized Room create(UUID host, RoomConfig config, Instant now) {
         closeExpired(now);
+        requireNoMatch(host);
         leave(host, now);
         String code;
         do {
@@ -50,6 +51,7 @@ public final class RoomRegistry {
         if (wrongCodes.isBlocked(key, now)) {
             throw new RoomException(Reason.TOO_MANY_ATTEMPTS);
         }
+        requireNoMatch(account); // checked first: a failed leave must not leave the account in two rooms
         Room room = rooms.get(normalize(typedCode));
         if (room == null) {
             wrongCodes.recordFailure(key, now);
@@ -62,6 +64,7 @@ public final class RoomRegistry {
     }
 
     public synchronized void leave(UUID account, Instant now) {
+        requireNoMatch(account);
         rooms.values().forEach(r -> r.leave(account, now));
         rooms.values().removeIf(r -> r.state() == Room.State.CLOSED);
     }
@@ -69,6 +72,12 @@ public final class RoomRegistry {
     public synchronized Optional<Room> current(UUID account, Instant now) {
         closeExpired(now);
         return rooms.values().stream().filter(r -> r.isMember(account)).findFirst();
+    }
+
+    private void requireNoMatch(UUID account) {
+        if (rooms.values().stream().anyMatch(r -> r.isMember(account) && r.inMatch())) {
+            throw new RoomException(Reason.IN_MATCH);
+        }
     }
 
     private void closeExpired(Instant now) {

@@ -87,7 +87,7 @@ public class RoomController {
     ResponseEntity<Map<String, String>> roomError(RoomException e) {
         HttpStatus status = switch (e.reason()) {
             case NOT_FOUND, NOT_MEMBER -> HttpStatus.NOT_FOUND;
-            case FULL, NOT_FULL -> HttpStatus.CONFLICT;
+            case FULL, NOT_FULL, IN_MATCH -> HttpStatus.CONFLICT;
             case REMOVED, NOT_HOST -> HttpStatus.FORBIDDEN;
             case TOO_MANY_ATTEMPTS -> HttpStatus.TOO_MANY_REQUESTS;
         };

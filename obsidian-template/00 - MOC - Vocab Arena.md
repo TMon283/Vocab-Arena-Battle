@@ -76,3 +76,4 @@ updated: 2026-12-07
 | 2026-12-07 | M4.3 verified (107/107); M4.4 WebSocket gateway /ws + lobby push (dep spring-boot-starter-websocket approved) | Claude |
 | 2026-12-07 | Vault audit & repair: Obsidian Excluded files (`frontend/node_modules/`, `backend/build/`); MOC: Discovery §10 anchor, ROOM_API, README, CONTENT_GUIDE full path; existing document references turned into wikilinks; ADR-013 amended | Claude |
 | 2026-12-07 | M4.4 verified (109/109); ADR-003 accepted (option A); M5 E2E in browser deferred to M9 | Claude |
+| 2026-12-07 | M5.1 battle backend: match start/finish, server clock, V3 match tables, rematch | Claude |

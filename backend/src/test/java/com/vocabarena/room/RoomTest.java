@@ -144,4 +144,67 @@ class RoomTest {
 
         assertEquals(RoomException.Reason.NOT_FULL, reason(() -> room.setReady(HOST, true, T0)));
     }
+
+    static Room readyRoom(RoomRegistry rooms) {
+        Room room = rooms.create(HOST, FOOD, T0);
+        rooms.join(room.code(), GUEST, T0);
+        room.setReady(HOST, true, T0);
+        room.setReady(GUEST, true, T0);
+        return room;
+    }
+
+    @Test
+    void bothReadyStartsOneMatchAndNothingChangesSeatsOrConfigDuringIt() {
+        RoomRegistry rooms = registry();
+        Room room = readyRoom(rooms);
+
+        assertTrue(room.startMatch(T0));
+        assertFalse(room.startMatch(T0), "only one caller starts the match");
+        assertEquals(Room.State.IN_MATCH, room.state());
+        assertFalse(room.isReady(HOST) || room.isReady(GUEST), "ready flags are spent on the match");
+
+        RoomException.Reason inMatch = RoomException.Reason.IN_MATCH;
+        assertEquals(inMatch, reason(() -> room.configure(HOST, FOOD, T0)));
+        assertEquals(inMatch, reason(() -> room.setReady(GUEST, true, T0)));
+        assertEquals(inMatch, reason(() -> room.removeGuest(HOST, T0)));
+        assertEquals(inMatch, reason(() -> rooms.leave(GUEST, T0)));
+        assertEquals(inMatch, reason(() -> rooms.create(GUEST, FOOD, T0)));
+        Room other = rooms.create(OTHER, FOOD, T0);
+        assertEquals(inMatch, reason(() -> rooms.join(other.code(), HOST, T0)));
+        assertFalse(other.isMember(HOST));
+        assertTrue(room.isMember(HOST) && room.isMember(GUEST));
+        assertEquals(Room.State.IN_MATCH, rooms.current(HOST, T0.plus(Duration.ofHours(2))).orElseThrow().state(),
+                "a running match never expires");
+    }
+
+    @Test
+    void afterTheMatchBothReadyAgainStartsARematchAndAnIdleRoomClosesAfterTenMinutes() {
+        RoomRegistry rooms = registry();
+        Room room = readyRoom(rooms);
+        room.startMatch(T0);
+        room.finishMatch(T0);
+        assertEquals(Room.State.AFTER_MATCH, room.state());
+
+        room.setReady(HOST, true, T0);
+        assertFalse(room.startMatch(T0), "needs both players");
+        room.setReady(GUEST, true, T0);
+        assertTrue(room.startMatch(T0), "rematch in the same room");
+
+        room.finishMatch(T0);
+        assertTrue(rooms.current(HOST, T0.plus(Duration.ofMinutes(9))).isPresent());
+        assertTrue(rooms.current(HOST, T0.plus(Duration.ofMinutes(11))).isEmpty());
+    }
+
+    @Test
+    void leavingAfterTheMatchHandsTheRoomToTheOtherPlayer() {
+        RoomRegistry rooms = registry();
+        Room room = readyRoom(rooms);
+        room.startMatch(T0);
+        room.finishMatch(T0);
+
+        rooms.leave(HOST, T0);
+
+        assertEquals(GUEST, room.host());
+        assertEquals(Room.State.OPEN, room.state());
+    }
 }
