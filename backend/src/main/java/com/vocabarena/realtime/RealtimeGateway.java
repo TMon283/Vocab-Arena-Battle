@@ -1,5 +1,6 @@
 package com.vocabarena.realtime;
 
+import com.vocabarena.battle.web.BattleService;
 import com.vocabarena.room.web.RoomService;
 import java.io.IOException;
 import java.time.Instant;
@@ -17,8 +18,8 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Server → client pushes over {@code /ws} (ADR-011). One account may have several tabs open.
- * Contract: docs/api/ROOM_API.md#realtime. Client → server commands arrive with the battle (M5).
+ * The {@code /ws} WebSocket (ADR-011). One account may have several tabs open.
+ * Contracts: docs/api/ROOM_API.md#realtime and docs/api/BATTLE_API.md.
  */
 @Component
 public class RealtimeGateway extends TextWebSocketHandler {
@@ -30,11 +31,22 @@ public class RealtimeGateway extends TextWebSocketHandler {
 
     private final Map<UUID, Map<String, WebSocketSession>> sessions = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
+    /** The only client → server command (ADR-011). */
+    record AnswerCommand(String type, String requestId, Integer questionNumber, String optionId) {
+        boolean valid() {
+            return "BATTLE_ANSWER_SUBMIT".equals(type) && requestId != null && !requestId.isBlank()
+                    && requestId.length() <= 64 && questionNumber != null && optionId != null
+                    && optionId.length() <= 64;
+        }
+    }
+
     private final RoomService rooms;
+    private final BattleService battles;
     private final JsonMapper json;
 
-    public RealtimeGateway(RoomService rooms, JsonMapper json) {
+    public RealtimeGateway(RoomService rooms, BattleService battles, JsonMapper json) {
         this.rooms = rooms;
+        this.battles = battles;
         this.json = json;
     }
 
@@ -44,6 +56,40 @@ public class RealtimeGateway extends TextWebSocketHandler {
         WebSocketSession safe = new ConcurrentWebSocketSessionDecorator(session, 5_000, 64 * 1024);
         sessions.computeIfAbsent(account, k -> new ConcurrentHashMap<>()).put(session.getId(), safe);
         pushRoom(account, safe); // a (re)connecting client always starts from the current state
+        battles.onConnect(account).forEach(m -> deliver(safe, m)); // ADR-003: reconnect resumes the match
+    }
+
+    // shortcut: no per-socket rate limit; the match rejects extra answers cheaply, add one if abuse shows up.
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+        UUID account = account(session);
+        AnswerCommand command;
+        try {
+            command = json.readValue(message.getPayload(), AnswerCommand.class);
+        } catch (RuntimeException e) {
+            command = null;
+        }
+        if (command == null || !command.valid()) {
+            WebSocketSession safe = sessions.getOrDefault(account, Map.of()).get(session.getId());
+            if (safe != null) {
+                send(safe, "COMMAND_REJECTED", null, Map.of("reason", "INVALID_COMMAND"));
+            }
+            return;
+        }
+        battles.submit(account, command.requestId(), command.questionNumber(), command.optionId());
+    }
+
+    @EventListener
+    public void onBattleMessages(BattleService.BattleMessages event) {
+        for (BattleService.Outgoing message : event.messages()) {
+            for (WebSocketSession session : sessions.getOrDefault(message.to(), Map.of()).values()) {
+                deliver(session, message);
+            }
+        }
+    }
+
+    private synchronized void deliver(WebSocketSession session, BattleService.Outgoing message) {
+        send(session, message.eventType(), message.matchId(), message.payload());
     }
 
     @Override
@@ -66,13 +112,14 @@ public class RealtimeGateway extends TextWebSocketHandler {
     // synchronized: the state is read and sent in one step, so the last message always carries the newest state.
     private synchronized void pushRoom(UUID account, WebSocketSession session) {
         var view = rooms.viewFor(account);
-        send(session, view.isPresent() ? "ROOM_UPDATED" : "ROOM_LEFT", view.orElse(null));
+        send(session, view.isPresent() ? "ROOM_UPDATED" : "ROOM_LEFT", null, view.orElse(null));
     }
 
-    private void send(WebSocketSession session, String type, Object payload) {
+    private void send(WebSocketSession session, String type, UUID matchId, Object payload) {
         try {
             session.sendMessage(new TextMessage(json.writeValueAsString(new Envelope(1, UUID.randomUUID(), type,
-                    null, sequence.incrementAndGet(), Instant.now().toString(), payload))));
+                    matchId == null ? null : matchId.toString(), sequence.incrementAndGet(), Instant.now().toString(),
+                    payload))));
         } catch (IOException | RuntimeException e) {
             try {
                 session.close(CloseStatus.SERVER_ERROR);

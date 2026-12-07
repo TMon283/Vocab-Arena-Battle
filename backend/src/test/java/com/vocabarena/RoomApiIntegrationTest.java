@@ -5,12 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.vocabarena.vocabulary.CefrLevel;
+import com.vocabarena.vocabulary.VocabularyItem;
+import com.vocabarena.vocabulary.jdbc.VocabularyRepository;
 import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletionException;
@@ -25,6 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
+import tools.jackson.databind.json.JsonMapper;
 
 /** M4.3 / ADR-004 over real HTTP: two signed-in browsers share a private room. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -35,6 +41,10 @@ class RoomApiIntegrationTest {
 
     @Autowired
     Environment env;
+    @Autowired
+    VocabularyRepository vocabulary;
+    @Autowired
+    JsonMapper json;
 
     class Player {
         final CookieManager cookies = new CookieManager();
@@ -130,6 +140,72 @@ class RoomApiIntegrationTest {
         String left = events.poll(5, TimeUnit.SECONDS);
         assertTrue(left != null && left.contains("\"eventType\":\"ROOM_LEFT\""), "leave pushed: " + left);
         socket.abort();
+    }
+
+    @Test
+    void aWholeMatchIsPlayedOverTheWebSocket() throws Exception {
+        Map<String, List<String>> meanings = vocabulary.findPublished("test-fixture", CefrLevel.A1).stream()
+                .collect(Collectors.toMap(VocabularyItem::english, VocabularyItem::vietnameseMeanings));
+        Player host = new Player("Chủ");
+        Player guest = new Player("Khách");
+        String code = find(host.send("POST", "/api/v1/rooms", FIXTURE).body(), "\"code\":\"([A-Z0-9]{6})\"");
+        guest.send("POST", "/api/v1/rooms/join", "{\"code\":\"" + code + "\"}");
+        BlockingQueue<String> hostEvents = new LinkedBlockingQueue<>();
+        BlockingQueue<String> guestEvents = new LinkedBlockingQueue<>();
+        WebSocket hostSocket = openSocket(host, "http://localhost:3000", hostEvents);
+        WebSocket guestSocket = openSocket(guest, "http://localhost:3000", guestEvents);
+
+        guestSocket.sendText("{\"type\":\"HACK\"}", true).join();
+        assertEquals("COMMAND_REJECTED", next(guestEvents, "COMMAND_REJECTED").get("eventType"));
+
+        host.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
+        guest.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
+        for (int n = 1; n <= 15; n++) {
+            answerCorrectly(hostSocket, hostEvents, meanings, n);
+            answerCorrectly(guestSocket, guestEvents, meanings, n);
+        }
+
+        Map<String, Object> hostResult = payload(next(hostEvents, "BATTLE_RESULT"));
+        Map<String, Object> guestResult = payload(next(guestEvents, "BATTLE_RESULT"));
+        assertEquals(java.util.Set.of(hostResult.get("outcome"), guestResult.get("outcome")),
+                java.util.Set.of("WIN", "LOSE"), "15-15: the faster player wins (GDD §6.3)");
+        assertEquals(List.of(), hostResult.get("review"), "nothing to review after 15 correct answers");
+        hostSocket.abort();
+        guestSocket.abort();
+    }
+
+    /** Waits for QUESTION_STARTED n, checks it holds no answer key, and answers it over the socket. */
+    private void answerCorrectly(WebSocket socket, BlockingQueue<String> events, Map<String, List<String>> meanings,
+                                 int n) throws Exception {
+        Map<String, Object> event = next(events, "QUESTION_STARTED");
+        assertFalse(json.writeValueAsString(event).contains("correct"), "no answer key: " + event);
+        Map<String, Object> question = payload(event);
+        assertEquals(n, question.get("number"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> options = (List<Map<String, Object>>) question.get("options");
+        Object optionId = options.stream()
+                .filter(o -> meanings.get((String) question.get("prompt")).contains((String) o.get("text")))
+                .findFirst().orElseThrow().get("id");
+        socket.sendText("{\"type\":\"BATTLE_ANSWER_SUBMIT\",\"requestId\":\"" + UUID.randomUUID()
+                + "\",\"questionNumber\":" + n + ",\"optionId\":\"" + optionId + "\"}", true).join();
+    }
+
+    /** The next event of this type; other events in between are skipped. */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> next(BlockingQueue<String> events, String type) throws Exception {
+        while (true) {
+            String text = events.poll(20, TimeUnit.SECONDS);
+            assertTrue(text != null, "no " + type + " within 20 s");
+            Map<String, Object> event = json.readValue(text, Map.class);
+            if (type.equals(event.get("eventType"))) {
+                return event;
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> payload(Map<String, Object> event) {
+        return (Map<String, Object>) event.get("payload");
     }
 
     @Test
