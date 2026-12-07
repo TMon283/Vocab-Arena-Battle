@@ -61,6 +61,39 @@ const ROOM = {
   direction: "VI_TO_EN",
   bothReady: false,
 };
+const skill = (code: string, displayName: string, type: string) => ({
+  code,
+  displayName,
+  type,
+  animationKey: code,
+  vfxKey: code,
+  sfxKey: code,
+  durationMs: 800,
+});
+const CHARACTERS = [
+  {
+    code: "akira",
+    displayName: "Akira",
+    title: "Flame Striker",
+    element: "FIRE",
+    shortBio: "Kiếm sĩ lửa.",
+    skills: [
+      skill("blazing_slash", "Blazing Slash", "BASIC"),
+      skill("phoenix_burst", "Phoenix Burst", "ULTIMATE"),
+    ],
+  },
+  {
+    code: "yuna",
+    displayName: "Yuna",
+    title: "Frost Mage",
+    element: "ICE",
+    shortBio: "Pháp sư băng.",
+    skills: [
+      skill("frost_needle", "Frost Needle", "BASIC"),
+      skill("crystal_blizzard", "Crystal Blizzard", "ULTIMATE"),
+    ],
+  },
+];
 const OPTIONS = [{ topic: "animals", level: "A1", wordCount: 20 }];
 
 describe("Private rooms", () => {
@@ -68,6 +101,7 @@ describe("Private rooms", () => {
     const calls = fakeBackend({
       "GET /api/v1/me": () => [200, ME],
       "GET /api/v1/practice/options": () => [200, OPTIONS],
+      "GET /api/v1/characters": () => [200, CHARACTERS],
       "GET /api/v1/rooms/current": () => [404, { error: "NOT_FOUND" }],
       "POST /api/v1/rooms": () => [201, ROOM],
     });
@@ -94,6 +128,7 @@ describe("Private rooms", () => {
     fakeBackend({
       "GET /api/v1/me": () => [200, ME],
       "GET /api/v1/practice/options": () => [200, OPTIONS],
+      "GET /api/v1/characters": () => [200, CHARACTERS],
       "GET /api/v1/rooms/current": () => [200, { ...ROOM, you: "GUEST" }],
     });
     render(<RoomsApp />);
@@ -109,6 +144,7 @@ describe("Private rooms", () => {
     fakeBackend({
       "GET /api/v1/me": () => [200, ME],
       "GET /api/v1/practice/options": () => [200, OPTIONS],
+      "GET /api/v1/characters": () => [200, CHARACTERS],
       "GET /api/v1/rooms/current": () => [404],
       "POST /api/v1/rooms/join": () => [404, { error: "NOT_FOUND" }],
     });
@@ -132,6 +168,7 @@ describe("Private rooms", () => {
     const calls = fakeBackend({
       "GET /api/v1/me": () => [200, ME],
       "GET /api/v1/practice/options": () => [200, OPTIONS],
+      "GET /api/v1/characters": () => [200, CHARACTERS],
       "GET /api/v1/rooms/current": () => [200, { ...ROOM, state: "IN_MATCH", guest: GUEST }],
       "POST /api/v1/rooms/current/ready": () => [200, ROOM],
     });
@@ -171,10 +208,15 @@ describe("Private rooms", () => {
     );
 
     socket.emit("ANSWER_RESULT", { questionNumber: 1, outcome: "CORRECT", correctOptionId: "a" });
-    socket.emit("BASIC_ATTACK_EVENT", { side: "YOU", questionNumber: 1 });
+    socket.emit("BASIC_ATTACK_EVENT", {
+      side: "YOU",
+      questionNumber: 1,
+      characterId: "akira",
+      skillId: "blazing_slash",
+    });
     socket.emit("QUESTION_STARTED", { ...q1, number: 2, prompt: "dog" });
     expect(screen.getByText("Câu 1: Chính xác!")).toBeTruthy();
-    expect(screen.getByText("⚔️ Bạn tấn công!")).toBeTruthy();
+    expect(screen.getByText("🔥 Bạn (Akira) tung Blazing Slash!")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "dog" })).toBeTruthy();
 
     const stats = { correct: 14, wrong: 1, timeout: 0, longestStreak: 9, completionTimeMs: 61200 };
@@ -202,5 +244,64 @@ describe("Private rooms", () => {
         ready: true,
       }),
     );
+  });
+
+  it("lets each player pick a character and LOCK IN before the battle", async () => {
+    fakeBackend({
+      "GET /api/v1/me": () => [200, ME],
+      "GET /api/v1/practice/options": () => [200, OPTIONS],
+      "GET /api/v1/characters": () => [200, CHARACTERS],
+      "GET /api/v1/rooms/current": () => [200, { ...ROOM, state: "IN_MATCH" }],
+    });
+    render(<RoomsApp />);
+    await screen.findByRole("region", { name: "Trận đấu" });
+    const socket = FakeSocket.last;
+    const selecting = {
+      status: "CREATED",
+      selectUntil: new Date(Date.now() + 30000).toISOString(),
+      startsAt: null,
+      yourCharacter: null,
+      yourLocked: false,
+      yourStatus: "ANSWERING",
+      yourCorrect: 0,
+      yourStreak: 0,
+      stunEndsAt: null,
+      question: null,
+      opponentCharacter: "yuna",
+      opponentLocked: true,
+      opponentStatus: "ANSWERING",
+      opponentCorrect: 0,
+    };
+    socket.emit("BATTLE_STATE", selecting);
+
+    expect(screen.getByRole("heading", { name: "Chọn nhân vật" })).toBeTruthy();
+    expect(screen.getByText("Đối thủ: đã khóa Yuna")).toBeTruthy();
+    const lockIn = screen.getByRole("button", { name: "LOCK IN" }) as HTMLButtonElement;
+    expect(lockIn.disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: /Akira — Flame Striker/ }));
+    expect(JSON.parse(socket.sent[0])).toEqual({ type: "CHARACTER_PICK", characterId: "akira" });
+    socket.emit("BATTLE_STATE", { ...selecting, yourCharacter: "akira" });
+    expect(
+      screen.getByRole("button", { name: /Akira — Flame Striker/ }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "LOCK IN" }));
+    expect(JSON.parse(socket.sent[1])).toEqual({ type: "CHARACTER_LOCK", characterId: "akira" });
+
+    socket.emit("BATTLE_STATE", { ...selecting, yourCharacter: "akira", yourLocked: true });
+    expect(
+      (screen.getByRole("button", { name: "Đã khóa, chờ đối thủ…" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(
+      (screen.getByRole("button", { name: /Yuna — Frost Mage/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+
+    socket.emit("BATTLE_STATE", {
+      ...selecting,
+      yourCharacter: "akira",
+      yourLocked: true,
+      startsAt: new Date(Date.now() + 3000).toISOString(),
+    });
+    expect(screen.getByRole("heading", { name: /Bắt đầu sau/ })).toBeTruthy();
   });
 });

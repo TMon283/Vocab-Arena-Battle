@@ -20,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -38,6 +39,9 @@ import tools.jackson.databind.json.JsonMapper;
 class RoomApiIntegrationTest {
 
     static final String FIXTURE = "{\"topic\":\"test-fixture\",\"level\":\"A1\",\"direction\":\"EN_TO_VI\"}";
+
+    /** Every message any test socket received, for checks that do not care about order. */
+    final List<String> log = new CopyOnWriteArrayList<>();
 
     @Autowired
     Environment env;
@@ -158,8 +162,15 @@ class RoomApiIntegrationTest {
         guestSocket.sendText("{\"type\":\"HACK\"}", true).join();
         assertEquals("COMMAND_REJECTED", next(guestEvents, "COMMAND_REJECTED").get("eventType"));
 
+        String catalog = host.get("/api/v1/characters").body();
+        assertTrue(catalog.contains("\"code\":\"sora\"") && catalog.contains("\"code\":\"stellar_nova\""), catalog);
+
         host.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
         guest.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
+        hostSocket.sendText("{\"type\":\"CHARACTER_LOCK\",\"characterId\":\"goku\"}", true).join();
+        assertEquals("CHARACTER_REFUSED", payload(next(hostEvents, "COMMAND_REJECTED")).get("reason"), "roster only");
+        hostSocket.sendText("{\"type\":\"CHARACTER_LOCK\",\"characterId\":\"akira\"}", true).join();
+        guestSocket.sendText("{\"type\":\"CHARACTER_LOCK\",\"characterId\":\"yuna\"}", true).join();
         for (int n = 1; n <= 15; n++) {
             answerCorrectly(hostSocket, hostEvents, meanings, n);
             answerCorrectly(guestSocket, guestEvents, meanings, n);
@@ -170,6 +181,9 @@ class RoomApiIntegrationTest {
         assertEquals(java.util.Set.of(hostResult.get("outcome"), guestResult.get("outcome")),
                 java.util.Set.of("WIN", "LOSE"), "15-15: the faster player wins (GDD §6.3)");
         assertEquals(List.of(), hostResult.get("review"), "nothing to review after 15 correct answers");
+        assertTrue(log.stream().anyMatch(e -> e.contains("\"skillId\":\"phoenix_burst\"")
+                && e.contains("\"vfxKey\":\"phoenix_burst\"")), "Akira's Ultimate with whitelisted keys");
+        assertTrue(log.stream().anyMatch(e -> e.contains("\"skillId\":\"frost_needle\"")), "Yuna's Basic");
         hostSocket.abort();
         guestSocket.abort();
     }
@@ -230,6 +244,7 @@ class RoomApiIntegrationTest {
                         text.append(data);
                         if (last) {
                             events.add(text.toString());
+                            log.add(text.toString());
                             text.setLength(0);
                         }
                         ws.request(1);

@@ -56,6 +56,8 @@ class BattleIntegrationTest {
         rooms.join(guest, code);
         rooms.ready(host, true);
         assertEquals(Room.State.IN_MATCH, rooms.ready(guest, true).state());
+        battles.selectCharacter(host, "akira", true);
+        battles.selectCharacter(guest, "akira", true); // mirror match is allowed (Character GDD §7.2)
         assertEquals(RoomException.Reason.IN_MATCH,
                 assertThrows(RoomException.class, () -> rooms.leave(guest)).reason(),
                 "ADR-003: no leaving during a match");
@@ -77,6 +79,8 @@ class BattleIntegrationTest {
         assertEquals(1, count("SELECT count(*) FROM match_answers WHERE match_id = :id AND outcome <> 'CORRECT'",
                 matchId));
         assertTrue(battles.snapshot(host).isEmpty());
+        assertEquals(2, count("SELECT count(*) FROM match_players WHERE match_id = :id AND character_code = 'akira'",
+                matchId), "the locked character is stored with the match");
 
         rooms.ready(host, true);
         assertEquals(Room.State.IN_MATCH, rooms.ready(guest, true).state(), "rematch in the same room");

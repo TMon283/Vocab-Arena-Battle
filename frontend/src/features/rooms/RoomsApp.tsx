@@ -7,6 +7,7 @@ import { avatarOf } from "@/features/auth/avatars";
 import { practiceApi, type Bucket, type Direction } from "@/features/practice/api";
 import styles from "@/features/practice/practice.module.css";
 import BattleView from "@/features/battle/BattleView";
+import { charactersApi, type GameCharacter } from "@/features/characters/api";
 import { battleReducer, EMPTY, type BattleState, type Envelope } from "@/features/battle/battle";
 import ResultPanel from "@/features/battle/ResultPanel";
 import { roomsApi, type Player, type RoomView } from "./api";
@@ -42,6 +43,7 @@ export default function RoomsApp() {
   const [loaded, setLoaded] = useState(false);
   const [room, setRoom] = useState<RoomView | null>(null);
   const [buckets, setBuckets] = useState<Bucket[]>([]);
+  const [characters, setCharacters] = useState<GameCharacter[]>([]);
   const [bucket, setBucket] = useState("");
   const [direction, setDirection] = useState<Direction>("EN_TO_VI");
   const [code, setCode] = useState("");
@@ -53,7 +55,8 @@ export default function RoomsApp() {
       const me = await authApi.me();
       if (!me) return router.replace("/login");
       if (me.needsProfile) return router.replace("/profile");
-      const list = await practiceApi.options();
+      const [list, roster] = await Promise.all([practiceApi.options(), charactersApi.list()]);
+      setCharacters(roster);
       setBuckets(list);
       if (list.length > 0) setBucket(`${list[0].topic}|${list[0].level}`);
       setRoom(await roomsApi.current().catch(() => null));
@@ -98,18 +101,20 @@ export default function RoomsApp() {
     };
   }, [inRoom]);
 
+  function send(command: object) {
+    socketRef.current?.send(JSON.stringify(command));
+  }
+
   function answer(optionId: string) {
     const question = battle.question;
     if (!question || battle.pending) return;
     setBattle((b) => ({ ...b, pending: true }));
-    socketRef.current?.send(
-      JSON.stringify({
-        type: "BATTLE_ANSWER_SUBMIT",
-        requestId: crypto.randomUUID(), // a resend after a network hiccup is never scored twice
-        questionNumber: question.number,
-        optionId,
-      }),
-    );
+    send({
+      type: "BATTLE_ANSWER_SUBMIT",
+      requestId: crypto.randomUUID(), // a resend after a network hiccup is never scored twice
+      questionNumber: question.number,
+      optionId,
+    });
   }
 
   async function act(action: () => Promise<RoomView | void>) {
@@ -140,6 +145,9 @@ export default function RoomsApp() {
       return (
         <BattleView
           battle={battle}
+          characters={characters}
+          onPick={(characterId) => send({ type: "CHARACTER_PICK", characterId })}
+          onLock={(characterId) => send({ type: "CHARACTER_LOCK", characterId })}
           you={(host ? room.host : room.guest)?.nickname ?? "Bạn"}
           opponent={opponentName}
           onAnswer={answer}

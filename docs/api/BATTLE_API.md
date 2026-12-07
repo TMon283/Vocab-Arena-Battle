@@ -8,9 +8,18 @@ The 1v1 battle runs over the same `/ws` WebSocket as the lobby ([[ROOM_API]]). R
 
 `sequence` only goes up: drop a message whose sequence you have already seen. Times are ISO-8601 UTC, durations are in ms. `side` is `YOU` or `OPPONENT` from the receiver's point of view. No account ids are ever sent.
 
+## Character catalog (M6)
+
+`GET /api/v1/characters` (signed in): the playable roster from Character GDD v1.0, each with `code, displayName, title, element (FIRE/ICE/WIND/LIGHT), archetype, shortBio`, asset keys, and `skills[{code, displayName, type: BASIC/ULTIMATE, trigger, animationKey, vfxKey, sfxKey, durationMs}]`. Characters are cosmetic: there are no stats.
+
 ## Start
 
-When both players in the room are ready, the room goes to `IN_MATCH` and both get `BATTLE_STATE` with `status: CREATED` and `startsAt` (a 3 s countdown). Then `BATTLE_STARTED` arrives and each player gets their first `QUESTION_STARTED`.
+When both players in the room are ready, the room goes to `IN_MATCH` and both get `BATTLE_STATE` with `status: CREATED`, `selectUntil` (30 s from now) and `startsAt: null`. This is **character select** (Character GDD §7):
+
+- `{"type":"CHARACTER_PICK","characterId":"akira"}` highlights a character; `{"type":"CHARACTER_LOCK","characterId":"akira"}` is LOCK IN. Both players may pick the same character (mirror match). A locked choice is final.
+- An unknown id, a change after LOCK IN, or a late command gets `COMMAND_REJECTED` `{reason: "CHARACTER_REFUSED"}`.
+- After every pick or lock, both get a new `BATTLE_STATE` (`yourCharacter, yourLocked, opponentCharacter, opponentLocked`).
+- When both are locked, or after 30 s (owner decision 2026-12-07: whoever is left gets their highlighted character, or a random one), `BATTLE_STATE` arrives with `startsAt` (a 3 s countdown). Then `BATTLE_STARTED` arrives and each player gets their first `QUESTION_STARTED`. The locked character is stored with the match (`match_players.character_code`).
 
 ## Client → server
 
@@ -30,8 +39,8 @@ When both players in the room are ready, the room goes to `IN_MATCH` and both ge
 | `ANSWER_RESULT` | that player | `{questionNumber, outcome: CORRECT/WRONG/TIMEOUT, selectedOptionId (null on timeout), correctOptionId}` for the question that just closed |
 | `ANSWER_REJECTED` | that player | `{questionNumber, requestId, reason}`: `PLAYER_STUNNED`, `NOT_CURRENT_QUESTION`, `ANSWER_TOO_LATE`, `UNKNOWN_OPTION`, `PLAYER_COMPLETED`, `MATCH_NOT_IN_PROGRESS`, … Nothing changed. |
 | `PLAYER_PROGRESS_UPDATED` | the opponent | `{side: OPPONENT, questionNumber, correctCount}` after each answer or timeout of the other player |
-| `BASIC_ATTACK_EVENT` / `ULTIMATE_ATTACK_EVENT` | both | `{side, questionNumber}`. Ultimate replaces the basic attack on every 3rd correct answer in a row. |
-| `PLAYER_STUN_STARTED` / `PLAYER_STUN_ENDED` | both | `{side, endsAt}` (3 s after a wrong answer or timeout) |
+| `BASIC_ATTACK_EVENT` / `ULTIMATE_ATTACK_EVENT` | both | `{side, questionNumber, characterId, skillId, animationKey, vfxKey, sfxKey}`: keys come only from the catalog whitelist (Character GDD §10.3). Ultimate replaces the basic attack on every 3rd correct answer in a row. |
+| `PLAYER_STUN_STARTED` / `PLAYER_STUN_ENDED` | both | `{side, endsAt, characterId}` (3 s after a wrong answer or timeout) |
 | `PLAYER_COMPLETED` | both | `{side, completionTimeMs}`; that player now waits for the other |
 | `BATTLE_RESULT` | each player | `{outcome: WIN/LOSE/DRAW, you{correct, wrong, timeout, longestStreak, completionTimeMs}, opponent{…}, review[{questionNumber, prompt, correctText, yourText, outcome}]}`. `review` lists only your wrong and missed questions. Sent again on reconnect while the room is `AFTER_MATCH`. |
 

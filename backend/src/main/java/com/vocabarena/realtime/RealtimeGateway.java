@@ -31,12 +31,17 @@ public class RealtimeGateway extends TextWebSocketHandler {
 
     private final Map<UUID, Map<String, WebSocketSession>> sessions = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
-    /** The only client → server command (ADR-011). */
-    record AnswerCommand(String type, String requestId, Integer questionNumber, String optionId) {
-        boolean valid() {
+    /** Client → server commands (ADR-011, docs/api/BATTLE_API.md). Unknown fields are ignored. */
+    record Command(String type, String requestId, Integer questionNumber, String optionId, String characterId) {
+        boolean validAnswer() {
             return "BATTLE_ANSWER_SUBMIT".equals(type) && requestId != null && !requestId.isBlank()
                     && requestId.length() <= 64 && questionNumber != null && optionId != null
                     && optionId.length() <= 64;
+        }
+
+        boolean validCharacter() {
+            return ("CHARACTER_PICK".equals(type) || "CHARACTER_LOCK".equals(type)) && characterId != null
+                    && characterId.length() <= 50;
         }
     }
 
@@ -63,13 +68,17 @@ public class RealtimeGateway extends TextWebSocketHandler {
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
         UUID account = account(session);
-        AnswerCommand command;
+        Command command;
         try {
-            command = json.readValue(message.getPayload(), AnswerCommand.class);
+            command = json.readValue(message.getPayload(), Command.class);
         } catch (RuntimeException e) {
             command = null;
         }
-        if (command == null || !command.valid()) {
+        if (command != null && command.validCharacter()) {
+            battles.selectCharacter(account, command.characterId(), "CHARACTER_LOCK".equals(command.type()));
+            return;
+        }
+        if (command == null || !command.validAnswer()) {
             WebSocketSession safe = sessions.getOrDefault(account, Map.of()).get(session.getId());
             if (safe != null) {
                 send(safe, "COMMAND_REJECTED", null, Map.of("reason", "INVALID_COMMAND"));

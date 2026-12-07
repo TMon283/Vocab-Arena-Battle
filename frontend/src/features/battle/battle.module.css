@@ -1,0 +1,40 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.card {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 3px solid #5a5f9e;
+  background: #1c1f45;
+  cursor: pointer;
+}
+
+.card:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card[aria-pressed="true"] {
+  border-color: var(--element);
+  background: #2a2e63;
+}
+
+.card p {
+  margin: 0;
+}
+
+.icon {
+  font-size: 2.5rem;
+}

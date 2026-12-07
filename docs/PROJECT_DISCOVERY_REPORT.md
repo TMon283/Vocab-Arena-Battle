@@ -394,6 +394,8 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 
 > **Trạng thái 2026-12-07 (5):** ✅ M5.2 xanh (114/114). ✅ M5.3 giao diện trận đấu (đồ họa tạm bằng chữ): đếm ngược 3 giây, câu hỏi + 4 đáp án, đồng hồ 12 giây theo giờ máy chủ, choáng 3 giây, combo x/3, dòng hiệu ứng đòn cơ bản và chiêu cuối, tiến độ đối thủ, màn kết quả (thắng/thua/hòa, bảng số liệu, danh sách từ cần ôn) và nút "Đấu lại". Frontend 30/30 xanh, lint, tsc và build sạch. **➡️ MVP đầu tiên chơi được.** Tiếp theo: M6 chọn nhân vật.
 
+> **Trạng thái 2026-12-07 (6):** ✅ M5.3 commit. ✅ Chốt thời gian chọn nhân vật: 30 giây rồi tự khóa (nhân vật đang chọn, hoặc ngẫu nhiên). 🟡 M6: seed 4 nhân vật + 8 kỹ năng theo GDD Character v1.0 (`V4__characters.sql`), `GET /api/v1/characters`, màn chọn nhân vật + LOCK IN (cho phép chọn trùng), đòn đánh gửi `characterId/skillId/animationKey/vfxKey/sfxKey` lấy từ whitelist, nhân vật đã khóa lưu cùng trận. Test: backend 117/117 (chạy trong cloud bằng jar Spring 4.1 trong Gradle cache của bạn + PostgreSQL 16), frontend 31/31, lint/tsc/build sạch. Tiếp theo: M7 Phaser.
+
 ADR-002 (auth) và ADR-011 (contract) → auth tối thiểu → room (mã khó đoán, có hạn, tối đa 2 người, ready, host config) → WebSocket gateway (auth, envelope, sequence, rate limit) → snapshot và reconnect → test với 2 client.
 **Skills:** TDD, systematic-debugging, Graphify (phân tích dependency giữa module).
 

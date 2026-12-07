@@ -40,7 +40,14 @@ export interface ResultView {
 
 export interface BattleState {
   started: boolean;
+  /** Character select is open until this time; then the server locks whatever is left. */
+  selectUntil: string | null;
+  /** Null while characters are being chosen; then the countdown to the first question. */
   startsAt: string | null;
+  yourCharacter: string | null;
+  yourLocked: boolean;
+  opponentCharacter: string | null;
+  opponentLocked: boolean;
   question: QuestionView | null;
   /** Set while our answer to the open question is on its way. */
   pending: boolean;
@@ -54,7 +61,13 @@ export interface BattleState {
   opponentStunned: boolean;
   opponentDone: boolean;
   /** Latest attack, for the effect line. `seq` changes on every attack so the same kind animates again. */
-  attack: { side: Side; ultimate: boolean; seq: number } | null;
+  attack: {
+    side: Side;
+    ultimate: boolean;
+    characterId: string;
+    skillId: string;
+    seq: number;
+  } | null;
   result: ResultView | null;
   /** serverTime − clientTime in ms, so countdowns follow the server clock. */
   offsetMs: number;
@@ -70,7 +83,12 @@ export interface Envelope {
 
 export const EMPTY: BattleState = {
   started: false,
+  selectUntil: null,
   startsAt: null,
+  yourCharacter: null,
+  yourLocked: false,
+  opponentCharacter: null,
+  opponentLocked: false,
   question: null,
   pending: false,
   feedback: null,
@@ -101,7 +119,12 @@ export function battleReducer(
         ...EMPTY,
         offsetMs: s.offsetMs,
         started: p.status === "IN_PROGRESS",
+        selectUntil: p.selectUntil,
         startsAt: p.startsAt,
+        yourCharacter: p.yourCharacter,
+        yourLocked: p.yourLocked,
+        opponentCharacter: p.opponentCharacter,
+        opponentLocked: p.opponentLocked,
         question: p.question,
         yourCorrect: p.yourCorrect,
         streak: p.yourStreak,
@@ -137,7 +160,13 @@ export function battleReducer(
       return {
         ...s,
         streak: ultimate && p.side === "YOU" ? 0 : s.streak, // the server resets the combo after an Ultimate
-        attack: { side: p.side, ultimate, seq: event.sequence },
+        attack: {
+          side: p.side,
+          ultimate,
+          characterId: p.characterId,
+          skillId: p.skillId,
+          seq: event.sequence,
+        },
       };
     }
     case "PLAYER_STUN_STARTED":

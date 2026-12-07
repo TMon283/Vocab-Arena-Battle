@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -28,7 +29,7 @@ public class MatchRepository {
 
     @Transactional
     public void save(UUID matchId, RoomConfig config, Instant startedAt, Instant finishedAt, MatchResult result,
-                     List<QuizQuestion> questions, List<PlayerSnapshot> players) {
+                     List<QuizQuestion> questions, List<PlayerSnapshot> players, Map<String, String> characters) {
         jdbc.sql("""
                         INSERT INTO matches (id, topic, cefr_level, direction, started_at, finished_at, outcome, winner_id)
                         VALUES (:id, :topic, :level, :direction, :started, :finished, :outcome, :winner)
@@ -52,12 +53,13 @@ public class MatchRepository {
             UUID account = UUID.fromString(p.playerId());
             jdbc.sql("""
                             INSERT INTO match_players (match_id, account_id, correct_count, wrong_count, timeout_count,
-                                                       longest_streak, completion_time_ms)
-                            VALUES (:match, :account, :correct, :wrong, :timeout, :streak, :completion)
+                                                       longest_streak, completion_time_ms, character_code)
+                            VALUES (:match, :account, :correct, :wrong, :timeout, :streak, :completion, :character)
                             """)
                     .param("match", matchId).param("account", account).param("correct", p.correctCount())
                     .param("wrong", p.wrongCount()).param("timeout", p.timeoutCount())
                     .param("streak", p.longestCorrectStreak()).param("completion", p.completionTime().toMillis())
+                    .param("character", characters.get(p.playerId()))
                     .update();
             for (BattleEvent.AnswerRecorded a : p.answers()) {
                 jdbc.sql("""

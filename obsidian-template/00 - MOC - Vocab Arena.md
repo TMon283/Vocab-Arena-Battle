@@ -79,3 +79,4 @@ updated: 2026-12-07
 | 2026-12-07 | M5.1 battle backend: match start/finish, server clock, V3 match tables, rematch | Claude |
 | 2026-12-07 | M5.1 verified (113/113); M5.2 battle over WebSocket + BATTLE_API | Claude |
 | 2026-12-07 | M5.2 verified (114/114); M5.3 battle + result UI (first playable MVP) | Claude |
+| 2026-12-07 | M6 character catalog & select (4 characters, 8 skills, LOCK IN, 30 s auto-lock) | Claude |

@@ -3,6 +3,7 @@ package com.vocabarena.battle.web;
 import com.vocabarena.battle.domain.AnswerOutcome;
 import com.vocabarena.battle.domain.BattleConfig;
 import com.vocabarena.battle.domain.BattleEvent;
+import com.vocabarena.battle.domain.CharacterSelection;
 import com.vocabarena.battle.domain.Match;
 import com.vocabarena.battle.domain.MatchResult;
 import com.vocabarena.battle.domain.MatchStatus;
@@ -10,6 +11,8 @@ import com.vocabarena.battle.domain.PlayerSnapshot;
 import com.vocabarena.battle.domain.PlayerStatus;
 import com.vocabarena.battle.domain.RejectReason;
 import com.vocabarena.battle.jdbc.MatchRepository;
+import com.vocabarena.character.GameCharacter;
+import com.vocabarena.character.jdbc.CharacterRepository;
 import com.vocabarena.question.QuestionGenerator;
 import com.vocabarena.question.QuizOption;
 import com.vocabarena.question.QuizQuestion;
@@ -26,6 +29,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -73,10 +77,12 @@ public class BattleService {
     public record Progress(String side, int questionNumber, int correctCount) {
     }
 
-    public record Side(String side, int questionNumber) {
+    /** Character GDD v1.0 §10.3: only whitelisted keys from the catalog, never file paths. */
+    public record Attack(String side, int questionNumber, String characterId, String skillId, String animationKey,
+                         String vfxKey, String sfxKey) {
     }
 
-    public record Stun(String side, Instant endsAt) {
+    public record Stun(String side, Instant endsAt, String characterId) {
     }
 
     public record Completed(String side, long completionTimeMs) {
@@ -94,9 +100,11 @@ public class BattleService {
     }
 
     /** What one player may see of a running match: never the answer key, never account ids. */
-    public record BattleSnapshot(UUID matchId, MatchStatus status, Instant startsAt, PlayerStatus yourStatus,
-                                 int yourCorrect, int yourStreak, Instant stunEndsAt, QuestionView question,
-                                 PlayerStatus opponentStatus, int opponentCorrect) {
+    public record BattleSnapshot(UUID matchId, MatchStatus status, Instant selectUntil, Instant startsAt,
+                                 String yourCharacter, boolean yourLocked, PlayerStatus yourStatus, int yourCorrect,
+                                 int yourStreak, Instant stunEndsAt, QuestionView question,
+                                 String opponentCharacter, boolean opponentLocked, PlayerStatus opponentStatus,
+                                 int opponentCorrect) {
     }
 
     private static final class ActiveMatch {
@@ -106,12 +114,15 @@ public class BattleService {
         final Match match;
         final UUID host;
         final UUID guest;
-        final Instant startsAt;
+        final Map<String, GameCharacter> roster;
+        final CharacterSelection selection;
+        volatile Instant startsAt; // null until both characters are locked in
         final Map<String, Instant> deadlines = new ConcurrentHashMap<>();
         final Map<String, Instant> stunEnds = new ConcurrentHashMap<>();
         volatile Instant startedAt;
 
-        ActiveMatch(RoomConfig config, List<QuizQuestion> questions, UUID host, UUID guest, Instant startsAt) {
+        ActiveMatch(RoomConfig config, List<QuizQuestion> questions, UUID host, UUID guest,
+                    List<GameCharacter> roster, Instant now) {
             this.config = config;
             this.questions = questions;
             this.match = new Match(BattleConfig.DEFAULT,
@@ -119,7 +130,13 @@ public class BattleService {
                     guest.toString());
             this.host = host;
             this.guest = guest;
-            this.startsAt = startsAt;
+            this.roster = roster.stream().collect(Collectors.toMap(GameCharacter::code, c -> c));
+            this.selection = new CharacterSelection(this.roster.keySet(), List.of(host.toString(), guest.toString()),
+                    now.plus(CharacterSelection.TIME_LIMIT));
+        }
+
+        GameCharacter characterOf(String playerId) {
+            return roster.get(selection.character(playerId));
         }
 
         UUID opponentOf(UUID account) {
@@ -132,12 +149,14 @@ public class BattleService {
     private final Map<UUID, ResultView> lastResults = new ConcurrentHashMap<>();
     private final VocabularyRepository vocabulary;
     private final MatchRepository matches;
+    private final CharacterRepository characters;
     private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom(); // correct-option position must not be predictable
 
-    public BattleService(VocabularyRepository vocabulary, MatchRepository matches,
+    public BattleService(VocabularyRepository vocabulary, MatchRepository matches, CharacterRepository characters,
                          ApplicationEventPublisher events) {
         this.vocabulary = vocabulary;
+        this.characters = characters;
         this.matches = matches;
         this.events = events;
     }
@@ -154,15 +173,44 @@ public class BattleService {
         return questions;
     }
 
-    /** Called by the room once both players are ready. The battle begins after {@link #COUNTDOWN}. */
+    /**
+     * Called by the room once both players are ready: character select (Character GDD §7) opens first, and the
+     * battle begins {@link #COUNTDOWN} after both are locked in.
+     */
     public UUID start(UUID host, UUID guest, RoomConfig config, List<QuizQuestion> questions, Instant now) {
-        ActiveMatch active = new ActiveMatch(config, questions, host, guest, now.plus(COUNTDOWN));
+        ActiveMatch active = new ActiveMatch(config, questions, host, guest, characters.findPlayable(), now);
         byAccount.put(host, active);
         byAccount.put(guest, active);
         lastResults.remove(host);
         lastResults.remove(guest);
-        publish(List.of(state(active, host), state(active, guest))); // clients show the countdown
+        publish(List.of(state(active, host), state(active, guest)));
         return active.id;
+    }
+
+    /** CHARACTER_PICK (highlight) or CHARACTER_LOCK (LOCK IN) from a player's client. */
+    public void selectCharacter(UUID account, String characterId, boolean lock) {
+        ActiveMatch active = byAccount.get(account);
+        if (active == null) {
+            publish(List.of(refused(account, null)));
+            return;
+        }
+        synchronized (active) {
+            Instant now = Instant.now();
+            boolean accepted = lock ? active.selection.lock(account.toString(), characterId, now)
+                    : active.selection.pick(account.toString(), characterId, now);
+            if (!accepted) {
+                publish(List.of(refused(account, active.id)));
+                return;
+            }
+            if (active.selection.allLocked()) {
+                active.startsAt = now.plus(COUNTDOWN);
+            }
+            publish(List.of(state(active, active.host), state(active, active.guest)));
+        }
+    }
+
+    private static Outgoing refused(UUID account, UUID matchId) {
+        return new Outgoing(account, "COMMAND_REJECTED", matchId, Map.of("reason", "CHARACTER_REFUSED"));
     }
 
     /** An answer from the player's client; results and rejections go out as wire messages. */
@@ -207,10 +255,13 @@ public class BattleService {
             question = new QuestionView(you.currentQuestion(), q.prompt(), q.options(),
                     active.deadlines.get(you.playerId()));
         }
-        return new BattleSnapshot(active.id, active.match.status(), active.startsAt, you.status(),
+        CharacterSelection select = active.selection;
+        return new BattleSnapshot(active.id, active.match.status(), select.deadline(), active.startsAt,
+                select.character(you.playerId()), select.isLocked(you.playerId()), you.status(),
                 you.correctCount(), you.correctStreak(),
                 you.status() == PlayerStatus.STUNNED ? active.stunEnds.get(you.playerId()) : null, question,
-                opponent.status(), opponent.correctCount());
+                select.character(opponent.playerId()), select.isLocked(opponent.playerId()), opponent.status(),
+                opponent.correctCount());
     }
 
     /** The server clock: starts matches after the countdown and applies timeouts and stun endings. */
@@ -219,7 +270,12 @@ public class BattleService {
         Instant now = Instant.now();
         for (ActiveMatch active : Set.copyOf(byAccount.values())) {
             synchronized (active) {
-                if (active.match.status() == MatchStatus.CREATED) {
+                if (active.startsAt == null) {
+                    if (active.selection.resolve(now, random)) { // 30 s are up: nobody waits forever
+                        active.startsAt = now.plus(COUNTDOWN);
+                        publish(List.of(state(active, active.host), state(active, active.guest)));
+                    }
+                } else if (active.match.status() == MatchStatus.CREATED) {
                     if (!now.isBefore(active.startsAt)) {
                         handle(active, active.match.start(now)); // only this scheduler thread starts matches
                     }
@@ -257,15 +313,16 @@ public class BattleService {
                 case BattleEvent.AnswerRejected e -> out.add(new Outgoing(UUID.fromString(e.playerId()),
                         "ANSWER_REJECTED", active.id, new Rejected(e.questionNumber(), e.requestId(), e.reason())));
                 case BattleEvent.BasicAttack e -> both(active, out, "BASIC_ATTACK_EVENT", e.playerId(),
-                        side -> new Side(side, e.questionNumber()));
+                        side -> attack(active, side, e.playerId(), e.questionNumber(), "BASIC"));
                 case BattleEvent.UltimateAttack e -> both(active, out, "ULTIMATE_ATTACK_EVENT", e.playerId(),
-                        side -> new Side(side, e.questionNumber()));
+                        side -> attack(active, side, e.playerId(), e.questionNumber(), "ULTIMATE"));
                 case BattleEvent.StunStarted e -> {
                     active.stunEnds.put(e.playerId(), e.endsAt());
-                    both(active, out, "PLAYER_STUN_STARTED", e.playerId(), side -> new Stun(side, e.endsAt()));
+                    both(active, out, "PLAYER_STUN_STARTED", e.playerId(),
+                            side -> new Stun(side, e.endsAt(), active.selection.character(e.playerId())));
                 }
                 case BattleEvent.StunEnded e -> both(active, out, "PLAYER_STUN_ENDED", e.playerId(),
-                        side -> new Stun(side, e.at()));
+                        side -> new Stun(side, e.at(), active.selection.character(e.playerId())));
                 case BattleEvent.PlayerCompleted e -> both(active, out, "PLAYER_COMPLETED", e.playerId(),
                         side -> new Completed(side, e.completionTime().toMillis()));
                 case BattleEvent.MatchResolved e -> resolved = e;
@@ -294,6 +351,13 @@ public class BattleService {
 
     private static void both(ActiveMatch active, List<Outgoing> out, String type, Function<String, Object> payload) {
         both(active, out, type, null, payload);
+    }
+
+    private static Attack attack(ActiveMatch active, String side, String playerId, int questionNumber, String type) {
+        GameCharacter character = active.characterOf(playerId);
+        GameCharacter.Skill skill = character.skill(type);
+        return new Attack(side, questionNumber, character.code(), skill.code(), skill.animationKey(), skill.vfxKey(),
+                skill.sfxKey());
     }
 
     private ResultView result(ActiveMatch active, UUID player, MatchResult result) {
@@ -332,7 +396,9 @@ public class BattleService {
         try {
             matches.save(active.id, active.config, active.startedAt, resolved.at(), resolved.result(),
                     active.questions, List.of(active.match.player(active.host.toString()),
-                            active.match.player(active.guest.toString())));
+                            active.match.player(active.guest.toString())),
+                    Map.of(active.host.toString(), active.selection.character(active.host.toString()),
+                            active.guest.toString(), active.selection.character(active.guest.toString())));
         } catch (RuntimeException e) {
             // The players still get their result screen; only history and review lose this match.
             log.error("could not store match {}", active.id, e);
