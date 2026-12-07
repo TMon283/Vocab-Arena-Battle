@@ -2,7 +2,7 @@
 type: moc
 project: Vocab Arena
 status: active
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Vocab Arena — Map of Content
@@ -39,19 +39,21 @@ updated: 2026-12-06
 - Battle State Machine: [[SYSTEM_ANALYSIS_AND_DESIGN#9. Battle State Machine|SAD §9]]
 - Solo practice API v1: [[PRACTICE_API]]
 - Accounts API v1 (ADR-002): [[AUTH_API]]
+- Room API v1 (ADR-004): [[ROOM_API]]
 - Realtime Protocol: [[SYSTEM_ANALYSIS_AND_DESIGN#10. Realtime Protocol|SAD §10]] (contract: [[ADR-011-realtime-event-contract|ADR-011]])
 - QA and Test Strategy: [[SYSTEM_ANALYSIS_AND_DESIGN#15. Testing Strategy|SAD §15]]
 - M2 Battle domain tests: [[M2_BATTLE_DOMAIN_TESTS|M2 — test coverage & AC mapping]]
 - M3 tests (generator, CSV, database): [[M3_QUESTION_GENERATOR_TESTS|M3 — test coverage]]
-- Vocabulary content guide (format, workflow, CEFR-J attribution): [[CONTENT_GUIDE]]
+- Vocabulary content guide (format, workflow, CEFR-J attribution): [[backend/src/main/resources/content/vocabulary/CONTENT_GUIDE|CONTENT_GUIDE]]
 
 ## Planning
-- Roadmap M0–M9: [[PROJECT_DISCOVERY_REPORT#10. Prioritized Implementation Roadmap|Discovery §10]]
+- Roadmap M0–M9: [[PROJECT_DISCOVERY_REPORT#10. Prioritized Implementation Roadmap (đã điều chỉnh)|Discovery §10]]
 
 ## Working with Claude
 - [[CLAUDE|CLAUDE.md — agent instructions]]
 - [[CLAUDE_OBSIDIAN_WORKFLOW|Claude + Obsidian workflow]]
 - [[VAULT_STRUCTURE|Vault structure proposal]]
+- [[README|README — repository overview]]
 
 ## Sync log
 | Date | Notes updated | By |
@@ -72,3 +74,5 @@ updated: 2026-12-06
 | 2026-12-07 | ADR-004 room lifecycle proposed | Claude |
 | 2026-12-07 | ADR-004 accepted; M4.3 private rooms (domain, REST, /rooms lobby) + ROOM_API | Claude |
 | 2026-12-07 | M4.3 verified (107/107); M4.4 WebSocket gateway /ws + lobby push (dep spring-boot-starter-websocket approved) | Claude |
+| 2026-12-07 | Vault audit & repair: Obsidian Excluded files (`frontend/node_modules/`, `backend/build/`); MOC: Discovery §10 anchor, ROOM_API, README, CONTENT_GUIDE full path; existing document references turned into wikilinks; ADR-013 amended | Claude |
+| 2026-12-07 | M4.4 verified (109/109); ADR-003 accepted (option A); M5 E2E in browser deferred to M9 | Claude |

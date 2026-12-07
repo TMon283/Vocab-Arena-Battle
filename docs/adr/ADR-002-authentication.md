@@ -27,7 +27,7 @@ SAD FR-ACC-001…005 require secure sign-in, nickname + preset avatar, and data 
 | Login name | 3–20 characters `[a-z0-9_]`, case-insensitive, unique. It is **not** shown to other players. |
 | Display identity | Separate **nickname** + **preset avatar** (FR-ACC-002). Nicknames are checked against a block list (Character GDD §12). |
 | Google | OpenID Connect via `oauth2-client`. **Store only Google's stable subject id (`sub`)**, not the email address, name or photo. The player picks a nickname after the first sign-in. |
-| Session | Server-side session with an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production). The same cookie authenticates the WebSocket handshake (M4, ADR-011). No JWT. |
+| Session | Server-side session with an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production). The same cookie authenticates the WebSocket handshake (M4, [[ADR-011-realtime-event-contract|ADR-011]]). No JWT. |
 | Brute force | Rate-limit login and registration per IP and per login name (NFR-SEC-002). |
 | CSRF | Spring Security CSRF protection for cookie-authenticated state-changing requests. |
 | Frontend routing | `/api/*`, `/oauth2/*` and `/login/oauth2/*` are rewritten by Next.js to the backend, so the cookie stays first-party on one origin. |

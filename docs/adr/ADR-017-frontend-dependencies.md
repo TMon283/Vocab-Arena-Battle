@@ -9,7 +9,7 @@ source: repo/docs/adr/ADR-017-frontend-dependencies.md
 # ADR-017 — Frontend dependencies and styling (M1b)
 
 ## Context
-ADR-001 approved Next.js + TypeScript (and Phaser 3 for the arena). M1b needs a skeleton with lint, formatting, tests and CI. CLAUDE.md requires approval before adding dependencies.
+[[ADR-001-technology-stack|ADR-001]] approved Next.js + TypeScript (and Phaser 3 for the arena). M1b needs a skeleton with lint, formatting, tests and CI. CLAUDE.md requires approval before adding dependencies.
 
 ## Decision (owner, 2026-12-06)
 | Package | Version | Why |

@@ -1,6 +1,6 @@
 # Room API (M4.3, ADR-004)
 
-Private 1v1 rooms. All endpoints need a signed-in session (401 otherwise) and a CSRF header on writes (fetch `/api/v1/auth/csrf` first, see AUTH_API.md). Creating or joining needs a finished profile (403 `PROFILE_REQUIRED`).
+Private 1v1 rooms. All endpoints need a signed-in session (401 otherwise) and a CSRF header on writes (fetch `/api/v1/auth/csrf` first, see [[AUTH_API|AUTH_API.md]]). Creating or joining needs a finished profile (403 `PROFILE_REQUIRED`).
 
 | Method | Path | Body | Result |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Rooms live in server memory: they close after 15 min idle (OPEN) or 30 min (FULL
 
 ## Realtime
 
-`GET /ws` (WebSocket, M4.4): needs the signed-in session cookie and an `Origin` equal to `FRONTEND_ORIGIN` (403 otherwise, 401 when not signed in). Dev URL `ws://localhost:8080/ws` (`NEXT_PUBLIC_WS_URL`). Server → client only for now; every message is the ADR-011 envelope:
+`GET /ws` (WebSocket, M4.4): needs the signed-in session cookie and an `Origin` equal to `FRONTEND_ORIGIN` (403 otherwise, 401 when not signed in). Dev URL `ws://localhost:8080/ws` (`NEXT_PUBLIC_WS_URL`). Server → client only for now; every message is the [[ADR-011-realtime-event-contract|ADR-011]] envelope:
 
 ```json
 {"version":1,"eventId":"…","eventType":"ROOM_UPDATED","matchId":null,"sequence":42,

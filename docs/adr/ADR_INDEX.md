@@ -13,7 +13,7 @@ ADR format: Context · Options · Decision/Recommendation · Consequences · Sta
 |---|---|---|---|
 | [[ADR-001-technology-stack\|ADR-001]] | Technology stack | ✅ Accepted 2026-12-06 | M1 |
 | [[ADR-002-authentication\|ADR-002]] | Authentication (login name + password, Google sign-in) & guest access | ✅ Accepted 2026-12-06 | M4 |
-| ADR-003 | Disconnect grace period, forfeit, abandonment | ⏳ Open | M4/M5 |
+| [[ADR-003-disconnect-and-abandonment\|ADR-003]] | Disconnect: clock keeps running, missed questions time out, no forfeit | ✅ Accepted 2026-12-07 | M5 |
 | [[ADR-004-room-lifecycle\|ADR-004]] | Room codes, expiry, host transfer, rematch | ✅ Accepted 2026-12-07 | M4.3 |
 | [[ADR-005-vocabulary-source\|ADR-005]] | Vocabulary source, editorial workflow, CEFR mapping | ✅ Accepted 2026-12-06 | M3.4 |
 | ADR-006 | Hosting, DB provider, CDN, expected concurrency | ⏳ Open | M9 |

@@ -26,6 +26,6 @@ SAD §7.1 proposed a stack but required repository discovery first. Discovery on
 - Redis: **not included**; add only when the architecture demonstrably needs it (e.g. multiple backend instances), via a new ADR.
 
 ## Consequences
-- Two languages (TypeScript + Java): API/event contracts must be defined once and shared (see ADR-011).
+- Two languages (TypeScript + Java): API/event contracts must be defined once and shared (see [[ADR-011-realtime-event-contract|ADR-011]]).
 - Single backend instance for MVP; in-memory per-match timers are acceptable until scaling requires Redis.
 - Vercel can host the frontend only; the backend and PostgreSQL need a separate host (ADR-006, still open).

@@ -14,7 +14,7 @@ The frontend calls these paths on its own origin, and Next.js rewrites them to t
 Rules (SAD journey A, FR-ROOM-012 applied to practice): the server builds and grades the quiz. **The answer key is never sent before a question is answered.** Practice is untimed and has 10 questions. The first answer to a question is final.
 
 ## `GET /options`
-The topic × level groups that can be practised (published words ≥ 15, the same bar as the ADR-005 quality gate).
+The topic × level groups that can be practised (published words ≥ 15, the same bar as the [[ADR-005-vocabulary-source|ADR-005]] quality gate).
 
 ```json
 [{ "topic": "animals", "level": "A1", "wordCount": 20 }, { "topic": "food", "level": "A2", "wordCount": 24 }]

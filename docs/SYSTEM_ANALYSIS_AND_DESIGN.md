@@ -33,8 +33,8 @@ This document defines a proposed system architecture and delivery baseline. The 
 
 ## 2.1 Design inputs
 
-1. `VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md` — authoritative battle rules.
-2. `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md` — authoritative original-IP character design, character data, skills, animation states, asset pipeline and selection flow.
+1. [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0|VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md]] — authoritative battle rules.
+2. [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0|VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md]] — authoritative original-IP character design, character data, skills, animation states, asset pipeline and selection flow.
 3. Product brief in project conversations — web/app, English vocabulary translation, private rooms, room codes, solo practice and 1v1 competition, target age 10–18.
 4. Screenshot of Claude plugin/skill list — available integrations to inspect at runtime: Figma, Find skills, Headroom skill, Ponytail, roblox-dev, skill-creator, Superpowers, Unity, Unreal Engine Skills and Vercel.
 
@@ -710,24 +710,24 @@ Work in vertical slices. Do not build all UI, backend and animation in isolation
 
 Do not invent answers. Record proposals and ask the owner when a decision changes scope or architecture.
 
-Status of each ADR is tracked in `docs/adr/ADR_INDEX.md`.
+Status of each ADR is tracked in [[ADR_INDEX|docs/adr/ADR_INDEX.md]].
 
-- ADR-001: Confirm existing repository and final stack. — **Accepted 2026-12-06**
-- ADR-002: Authentication provider and guest access policy. — **Accepted 2026-12-06: login name + password (no email) and Google sign-in (store only `sub`); guests may use solo practice, 1v1 requires sign-in; no account linking in MVP**
-- ADR-003: Disconnect grace period, forfeit and abandonment result.
-- ADR-004: Room expiry, host transfer and rematch lifecycle. — **Accepted 2026-12-07: 6-char code, sign-in + profile required, host transfer, host can remove guest, expiry 15/30/10 min, rematch in same room**
-- ADR-005: Final vocabulary source, editorial workflow and CEFR mapping. — **Accepted 2026-12-06: CEFR-J v1.5 headwords/levels + project-written Vietnamese meanings, CSV content with DRAFT/PUBLISHED review**
+- [[ADR-001-technology-stack|ADR-001]]: Confirm existing repository and final stack. — **Accepted 2026-12-06**
+- [[ADR-002-authentication|ADR-002]]: Authentication provider and guest access policy. — **Accepted 2026-12-06: login name + password (no email) and Google sign-in (store only `sub`); guests may use solo practice, 1v1 requires sign-in; no account linking in MVP**
+- [[ADR-003-disconnect-and-abandonment|ADR-003]]: Disconnect grace period, forfeit and abandonment result. — **Accepted 2026-12-07: the clock keeps running, missed questions time out under the normal rule, reconnect continues from the current question, no forfeit and no leave button in MVP**
+- [[ADR-004-room-lifecycle|ADR-004]]: Room expiry, host transfer and rematch lifecycle. — **Accepted 2026-12-07: 6-char code, sign-in + profile required, host transfer, host can remove guest, expiry 15/30/10 min, rematch in same room**
+- [[ADR-005-vocabulary-source|ADR-005]]: Final vocabulary source, editorial workflow and CEFR mapping. — **Accepted 2026-12-06: CEFR-J v1.5 headwords/levels + project-written Vietnamese meanings, CSV content with DRAFT/PUBLISHED review**
 - ADR-006: Hosting, database provider, asset CDN and expected concurrent users.
 - ADR-007: Whether public matchmaking is in MVP; default recommendation is private rooms only.
 - ADR-008: Legal/guardian flow and online game regulatory classification.
-- ADR-009: Whether question direction is selected by host or mixed within a set; current room config should explicitly store direction. — **Accepted 2026-12-06: one direction per room (EN_TO_VI or VI_TO_EN); Mixed after M5**
-- ADR-010: Whether the 12-second question timer starts simultaneously for both players or individually when each question opens; proposed behavior is per-player question-open timestamp, while both share question order. — **Accepted 2026-12-06: per-player; deadline = server question-open time + 12 000 ms**
-- ADR-011: Unified realtime event envelope/contract (reconciles SAD §10.4 with Character GDD §10.3). — **Accepted 2026-12-06: SAD envelope + `version`, `matchId`, ISO-8601 UTC timestamps, command `BATTLE_ANSWER_SUBMIT` with `requestId`**
-- ADR-012: Completion-time end point when question 15 is wrong/timeout. — **Accepted 2026-12-06**
-- ADR-013: Repository location, Git and separation from the Obsidian vault. — **Accepted 2026-12-06**
-- ADR-014: Build the pure battle domain (M2) before the vocabulary system (M3). — **Accepted 2026-12-06**
-- ADR-015: Claude plugin/skill usage policy. — **Accepted 2026-12-06**
-- ADR-016: Persistence (Spring JDBC + Flyway on PostgreSQL, Testcontainers for integration tests). — **Accepted 2026-12-06**
+- [[ADR-009-translation-direction|ADR-009]]: Whether question direction is selected by host or mixed within a set; current room config should explicitly store direction. — **Accepted 2026-12-06: one direction per room (EN_TO_VI or VI_TO_EN); Mixed after M5**
+- [[ADR-010-question-timer-start|ADR-010]]: Whether the 12-second question timer starts simultaneously for both players or individually when each question opens; proposed behavior is per-player question-open timestamp, while both share question order. — **Accepted 2026-12-06: per-player; deadline = server question-open time + 12 000 ms**
+- [[ADR-011-realtime-event-contract|ADR-011]]: Unified realtime event envelope/contract (reconciles SAD §10.4 with Character GDD §10.3). — **Accepted 2026-12-06: SAD envelope + `version`, `matchId`, ISO-8601 UTC timestamps, command `BATTLE_ANSWER_SUBMIT` with `requestId`**
+- [[ADR-012-completion-time-end-point|ADR-012]]: Completion-time end point when question 15 is wrong/timeout. — **Accepted 2026-12-06**
+- [[ADR-013-repository-and-vault-separation|ADR-013]]: Repository location, Git and separation from the Obsidian vault. — **Accepted 2026-12-06**
+- [[ADR-014-implementation-order|ADR-014]]: Build the pure battle domain (M2) before the vocabulary system (M3). — **Accepted 2026-12-06**
+- [[ADR-015-claude-tooling-policy|ADR-015]]: Claude plugin/skill usage policy. — **Accepted 2026-12-06**
+- [[ADR-016-persistence-and-migrations|ADR-016]]: Persistence (Spring JDBC + Flyway on PostgreSQL, Testcontainers for integration tests). — **Accepted 2026-12-06**
 
 # 19. Definition of Done
 

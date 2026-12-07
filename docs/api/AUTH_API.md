@@ -30,7 +30,7 @@ Session-cookie authentication: an `HttpOnly`, `SameSite=Lax` cookie, with `Secur
 - Nickname: 2–16 letters (Vietnamese included), digits, `_` or single spaces; a block list applies.
 - Avatar: `avatar-1` … `avatar-8`.
 
-**Google** (ADR-002): enabled only when the `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_*` environment variables are set. Only the OpenID `sub` is stored.
+**Google** ([[ADR-002-authentication|ADR-002]]): enabled only when the `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_*` environment variables are set. Only the OpenID `sub` is stored.
 
 ## Frontend (M4.2)
 `/login`, `/register`, `/profile` and the account bar in the layout (`frontend/src/features/auth/`). The Google button shows only with `NEXT_PUBLIC_GOOGLE_SIGN_IN=true` in `frontend/.env.local`. Next.js rewrites `/oauth2/*` and `/login/oauth2/*` to the backend. Tests: 12 (LoginForm 4, RegisterForm 3, ProfileForm 2, AccountBar 3).

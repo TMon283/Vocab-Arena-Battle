@@ -35,4 +35,4 @@ M3 needs real vocabulary: an English word, accepted Vietnamese meanings, a CEFR 
 ## Status
 **Accepted by the owner on 2026-12-06.** M3.4 starts with a draft seed of 2 topics (animals, food) to prove the pipeline.
 
-**Implementation note:** the content files live in `backend/src/main/resources/content/vocabulary/` so they ship inside the backend jar. Format and workflow: [[CONTENT_GUIDE]].
+**Implementation note:** the content files live in `backend/src/main/resources/content/vocabulary/` so they ship inside the backend jar. Format and workflow: [[backend/src/main/resources/content/vocabulary/CONTENT_GUIDE|CONTENT_GUIDE]].

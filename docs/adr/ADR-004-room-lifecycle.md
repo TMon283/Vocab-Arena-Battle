@@ -9,7 +9,7 @@ source: repo/docs/adr/ADR-004-room-lifecycle.md
 # ADR-004 — Private room lifecycle: codes, expiry, host, rematch
 
 ## Context
-SAD FR-ROOM-001…004 and journey B describe private 1v1 rooms with a short, expiring, non-sequential code; capacity 2; host-only configuration; a ready check. GDD Battle §10 has a **Rematch** button. Players are 10–18 (ADR-002: rooms require sign-in). Disconnects *during* a match belong to ADR-003, not this ADR.
+SAD FR-ROOM-001…004 and journey B describe private 1v1 rooms with a short, expiring, non-sequential code; capacity 2; host-only configuration; a ready check. GDD Battle §10 has a **Rematch** button. Players are 10–18 ([[ADR-002-authentication|ADR-002]]: rooms require sign-in). Disconnects *during* a match belong to ADR-003, not this ADR.
 
 ## Proposal
 
@@ -58,7 +58,7 @@ A closed room's code stops working immediately. Codes are random, so later reuse
 - If one player leaves, the other stays in the room as host, which goes back to OPEN.
 
 ### 9. Storage
-- **Rooms live in backend memory** (single instance, ADR-001). They are short-lived and need no history.
+- **Rooms live in backend memory** (single instance, [[ADR-001-technology-stack|ADR-001]]). They are short-lived and need no history.
 - **Matches and their answers are stored in PostgreSQL (M5)** for results and vocabulary review.
 - shortcut: rooms are lost on a server restart, and players must create a new room; move them to Redis/PostgreSQL when running more than one instance.
 

@@ -21,6 +21,7 @@ source: repo/docs/PROJECT_DISCOVERY_REPORT.md
 | 1.0 | 2026-12-06 | Báo cáo khảo sát ban đầu |
 | 2.0 | 2026-12-06 | Ghi nhận quyết định của owner (vault, stack, Gradle KTS, repo `C:\Projects\VocabArena`, ADR-012 phương án A, M2 trước M3, chính sách plugin); tạo ADR; cập nhật SAD v1.1; sửa MOC; điều chỉnh roadmap |
 | 2.1 | 2026-12-06 | Owner duyệt báo cáo và ADR-010; **ADR-013 sửa đổi: repo = thư mục Vault**; có kết quả kiểm tra môi trường; `git init` (chưa commit); tạo `.gitignore`, `.gitattributes`, khung backend M1a; SAD v1.2 |
+| 2.1 (bổ sung) | 2026-12-07 | Audit và sửa Obsidian Vault: thêm dòng Excluded files ở §6; link CONTENT_GUIDE dùng đường dẫn đầy đủ |
 
 ---
 
@@ -204,6 +205,7 @@ Skill nội bộ `obsidian-vault-sync` chỉ tự nạp khi mở Claude Code t�
 | Link | ✅ Mọi wikilink trỏ tới file có thật: SAD, 2 GDD, báo cáo, ADR_INDEX, 7 ADR, CLAUDE, workflow, vault structure. Các mục Architecture, Data Model, Realtime và QA trỏ tới **heading** trong SAD, không tạo note trùng nội dung |
 | Note bị xóa, di chuyển hoặc đổi tên | Không có |
 | `.obsidian/` | Không chỉnh sửa |
+| Excluded files (2026-12-07) | ✅ `frontend/node_modules/`, `backend/build/`, bắt buộc theo ADR-013 (sửa đổi 2026-12-07); owner đặt qua Obsidian UI |
 | Nhật ký đồng bộ | Thêm bảng "Sync log" ở cuối MOC |
 
 **Quy tắc đồng bộ từ nay (ADR-013 sửa đổi):** repo và Vault là cùng một thư mục, nên tài liệu chỉ có **một bản**, không cần copy hay mirror. Mỗi lần thêm hoặc đổi tên note, mình cập nhật MOC và ghi vào Sync log.
@@ -374,7 +376,7 @@ Quy trình mỗi task: **viết test đỏ → viết logic tối thiểu cho te
 | M3.6 | Battle engine chạy với dữ liệu thật; **toàn bộ test M2 vẫn xanh** | M3.5 |
 | M3.7 | Solo practice API + UI + danh sách ôn tập | M3.5, M1b |
 
-> **Trạng thái 2026-12-06:** ✅ M3.5 bộ tạo câu hỏi. ✅ ADR-005/009/016 đã duyệt. 🟡 M3.2–M3.4 đã viết code: PostgreSQL bằng Docker/Testcontainers, Flyway V1, nạp CSV khi khởi động, dữ liệu mẫu nháp (DRAFT) cho animals/food, [[CONTENT_GUIDE]]. ✅ `gradlew test` trên máy owner: 67/67 xanh (22:30). ⏳ Chờ owner duyệt nghĩa tiếng Việt. ✅ M3.7 luyện tập một mình: API REST ([[PRACTICE_API]]) + trang `/practice` (chọn chủ đề/cấp độ/chiều dịch → 10 câu do server chấm → danh sách từ cần ôn). Frontend 8/8 test xanh trong cloud; backend +11 test (7 thuần xanh trong cloud, 4 HTTP chờ chạy `gradlew test`).
+> **Trạng thái 2026-12-06:** ✅ M3.5 bộ tạo câu hỏi. ✅ ADR-005/009/016 đã duyệt. 🟡 M3.2–M3.4 đã viết code: PostgreSQL bằng Docker/Testcontainers, Flyway V1, nạp CSV khi khởi động, dữ liệu mẫu nháp (DRAFT) cho animals/food, [[backend/src/main/resources/content/vocabulary/CONTENT_GUIDE|CONTENT_GUIDE]]. ✅ `gradlew test` trên máy owner: 67/67 xanh (22:30). ⏳ Chờ owner duyệt nghĩa tiếng Việt. ✅ M3.7 luyện tập một mình: API REST ([[PRACTICE_API]]) + trang `/practice` (chọn chủ đề/cấp độ/chiều dịch → 10 câu do server chấm → danh sách từ cần ôn). Frontend 8/8 test xanh trong cloud; backend +11 test (7 thuần xanh trong cloud, 4 HTTP chờ chạy `gradlew test`).
 
 **Skills:** TDD; Figma (`figma-generate-design`) và `frontend-design` cho màn practice.
 

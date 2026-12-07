@@ -16,10 +16,10 @@ M2 — Core Battle Logic & Tests — comes before M3 — Vocabulary System. M2 r
 - Pure battle domain, independent of the database, WebSocket and Spring.
 - Mock question data (15 questions × 4 options, one correct).
 - Unit tests are written **before** the logic (TDD).
-- Coverage: scoring, correct streak, Ultimate replacing Basic, wrong answer, timeout, 3 s stun, completion time (ADR-012), tie-break, draw and match result, plus idempotency and answer-vs-timeout races.
+- Coverage: scoring, correct streak, Ultimate replacing Basic, wrong answer, timeout, 3 s stun, completion time ([[ADR-012-completion-time-end-point|ADR-012]]), tie-break, draw and match result, plus idempotency and answer-vs-timeout races.
 - Once M2 is stable, M3 feeds real vocabulary into the battle engine through a question-provider interface.
 
 ## Consequences
 - M2 needs only the minimal Gradle backend skeleton (M1a), not PostgreSQL or the frontend.
 - The time source must be injectable (`java.time.Clock`) so that tests are deterministic.
-- ADR-010 (timer start) must be approved before the timer/timeout tasks in M2.
+- [[ADR-010-question-timer-start|ADR-010]] (timer start) must be approved before the timer/timeout tasks in M2.
