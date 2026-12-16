@@ -28,6 +28,3 @@ The active Character System is **v1.0** (Akira, Yuna, Ren, Sora). The Anime Cros
 6. Review the discovery report. Approve the stack and ADRs before implementation.
 7. Implement one vertical slice at a time, starting with vocabulary/question domain and then private room + realtime battle.
 
-## Plugin guidance
-
-The screenshot shows Figma, Find skills, Headroom skill, Ponytail, roblox-dev, skill-creator, Superpowers, Unity, Unreal Engine Skills and Vercel. The files describe when each is relevant. The screenshot does not prove that Claude Code MCP servers are configured. Claude must inspect actual tools and skill instructions at runtime. Do not auto-install or invoke irrelevant game-engine plugins.
