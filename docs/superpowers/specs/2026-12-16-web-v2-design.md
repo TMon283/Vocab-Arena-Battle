@@ -12,7 +12,7 @@ Tài liệu này mô tả **việc sửa bộ tài liệu**, chưa phải code. 
 
 ## 1. Lý do
 
-Chủ dự án không đủ sức làm app Android (Flutter + Flame + APK) một mình với ~10 giờ/tuần. Quay về web responsive (desktop + mobile browser) trên repo cũ, vốn đã chạy được 1v1 trọn vẹn (M0–M6: auth, Solo, phòng riêng, WebSocket + reconnect, battle UI, chọn nhân vật, Battle Domain có test). Các quyết định tốt của spec mobile v2.0 được chuyển vào repo thành ADR; phần gắn với mobile bị bỏ.
+Chủ dự án không đủ sức làm app Android (Flutter + Flame + APK) một mình (khoảng 6–8 giờ/ngày) trong thời gian MVP. Quay về web responsive (desktop + mobile browser) trên repo cũ, vốn đã chạy được 1v1 trọn vẹn (M0–M6: auth, Solo, phòng riêng, WebSocket + reconnect, battle UI, chọn nhân vật, Battle Domain có test). Các quyết định tốt của spec mobile v2.0 được chuyển vào repo thành ADR; phần gắn với mobile bị bỏ.
 
 ## 2. Mục tiêu, ngoài phạm vi, điều kiện thất bại
 

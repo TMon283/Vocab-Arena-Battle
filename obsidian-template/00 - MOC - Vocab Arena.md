@@ -14,8 +14,8 @@ updated: 2026-12-07
 - [[PROJECT_DISCOVERY_REPORT|Vocab Arena — Project Discovery Report (Phase 0)]]
 
 ## Game Design
-- [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0|Vocab Arena — Battle System v1.0]] *(approved)*
-- [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0|Vocab Arena — Character System v1.0]] *(Akira · Yuna · Ren · Sora; v1.1 Anime Crossover is excluded)*
+- [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0|Vocab Arena — Battle System v2.0]] *(approved; 1v1 + 2v2)*
+- [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0|Vocab Arena — Character System v2.0]] *(Akira · Yuna · Ren · Sora; v1.1 Anime Crossover is excluded)*
 
 ## Architecture Decisions
 - [[ADR_INDEX|Vocab Arena — Architecture Decision Records]]

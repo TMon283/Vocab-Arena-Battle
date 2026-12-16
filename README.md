@@ -7,8 +7,8 @@
 - `.claude/rules/` — gameplay, architecture and Obsidian rules.
 - `.claude/skills/obsidian-vault-sync/SKILL.md` — reusable vault synchronization workflow.
 - `docs/SYSTEM_ANALYSIS_AND_DESIGN.md` — detailed system analysis and design.
-- `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md` — copied authoritative battle GDD.
-- `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md` — copied original character GDD v1.0.
+- `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0.md` — authoritative battle GDD (1v1 + 2v2, web).
+- `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0.md` — original character GDD v2.0.
 - `obsidian-template/` — proposed vault graph and synchronization guidance.
 
 ## Important character-source decision

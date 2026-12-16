@@ -18,7 +18,7 @@ SAD §7.1 proposed a stack but required repository discovery first. Discovery on
 
 ## Decision (owner, 2026-12-06)
 - Frontend: **Next.js + TypeScript**
-- Battle renderer: **Phaser 3** (client-only, embedded in the Next.js app)
+- Battle renderer: ~~**Phaser 3** (client-only, embedded in the Next.js app)~~ — **superseded 2026-12-16 by [[ADR-018-web-v2-scope-and-source-of-truth|ADR-018]]**: CSS sprite animation, no Phaser ([[ADR-020-roster-and-art-pipeline|ADR-020]]). The rest of this ADR still stands.
 - Backend: **Java Spring Boot**, modular monolith
 - Backend build tool: **Gradle Kotlin DSL (`build.gradle.kts`)**
 - Database: **PostgreSQL**

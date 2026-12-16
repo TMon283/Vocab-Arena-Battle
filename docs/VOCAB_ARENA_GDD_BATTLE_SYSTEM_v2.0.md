@@ -1,10 +1,13 @@
 # VOCAB ARENA — GAME DESIGN DOCUMENT
-## Battle System v1.0
+## Battle System v2.0 (web)
 
 **Trạng thái:** ĐÃ DUYỆT  
-**Phạm vi:** Multiplayer 1v1 Vocabulary Battle  
-**Phiên bản:** 1.0  
-**Ngày chốt:** 06/12/2026
+**Phạm vi:** Multiplayer 1v1 và 2v2 Vocabulary Battle trên web (desktop + trình duyệt điện thoại)  
+**Phiên bản:** 2.0  
+**Ngày chốt:** 06/12/2026 (1v1, v1.0) · 16/12/2026 (2v2 + web, v2.0)  
+**Quyết định liên quan:** [[ADR-018-web-v2-scope-and-source-of-truth|ADR-018]] (phạm vi v2.0), [[ADR-019-2v2-battle|ADR-019]] (2v2), [[ADR-003-disconnect-and-abandonment|ADR-003]], [[ADR-010-question-timer-start|ADR-010]], [[ADR-012-completion-time-end-point|ADR-012]]
+
+> **v2.0 giữ nguyên toàn bộ luật 1v1 của v1.0** (chương 1–11). Phần mới: chương 12 (2v2) và chương 13 (bố cục web). Nơi nào v1.0 viết "trận" mà không nói rõ chế độ, hiểu là luật chung cho cả 1v1 và 2v2, trừ số câu (1v1: 15, 2v2: 20 mỗi người) và cách tính kết quả (chương 6 cho 1v1, §12.3 cho 2v2).
 
 > Đây là chương đặc tả Battle System độc lập để tích hợp vào GDD tổng thể. Các thông số có nhãn “mặc định” có thể được cân bằng lại sau playtest, nhưng không nên thay đổi tùy tiện giữa một trận đấu.
 
@@ -26,9 +29,9 @@ Vocab Arena là game học từ vựng tiếng Anh kết hợp đối kháng pho
 - Mỗi nhân vật có phong cách tấn công, animation, âm thanh và VFX riêng.
 - Hiệu ứng chiến đấu không được che khuất câu hỏi hoặc làm gián đoạn việc trả lời.
 
-### 1.3. Phạm vi phiên bản 1.0
+### 1.3. Phạm vi
 
-- Chế độ multiplayer 1v1.
+- Chế độ multiplayer 1v1 (v1.0) và 2v2 (v2.0, chương 12).
 - Hai người nhận cùng một bộ đề gồm 15 câu, theo cùng thứ tự.
 - Mỗi người có bộ đếm thời gian và tiến trình câu hỏi độc lập.
 - Mỗi câu có 4 đáp án lựa chọn.
@@ -163,7 +166,7 @@ Trong Battle System v1.0:
 
 Nếu hai người có cùng `correctCount`, người có `completionTime` thấp hơn sẽ chiến thắng.
 
-`completionTime` được tính từ thời điểm máy chủ bắt đầu trận đến thời điểm máy chủ ghi nhận câu trả lời cuối cùng của người chơi, bao gồm cả thời gian Stun 3 giây phát sinh từ các câu sai/hết giờ.
+`completionTime` được tính từ thời điểm máy chủ bắt đầu trận đến thời điểm máy chủ ghi nhận câu trả lời cuối cùng của người chơi, bao gồm cả thời gian Stun 3 giây phát sinh từ các câu sai/hết giờ **trước câu cuối**. Nếu câu cuối sai/hết giờ, 3 giây Stun sau câu đó **không** được cộng ([[ADR-012-completion-time-end-point|ADR-012]]).
 
 Nếu hai người có cùng số câu đúng và `completionTime` bằng nhau theo độ chính xác tính toán của máy chủ, kết quả là hòa.
 
@@ -294,7 +297,7 @@ Màn hình kết quả phải nhấn mạnh tiến bộ học tập, không ch�
 
 ---
 
-## 11. Acceptance Criteria — Điều kiện nghiệm thu Battle System v1.0
+## 11. Acceptance Criteria — Điều kiện nghiệm thu 1v1 (giữ nguyên từ v1.0)
 
 1. Hai người chơi trong cùng trận nhận cùng 15 câu và cùng thứ tự câu hỏi.
 2. Mỗi người có tiến trình và bộ đếm thời gian độc lập; người chơi nhanh không phải đợi người còn lại.
@@ -314,12 +317,92 @@ Màn hình kết quả phải nhấn mạnh tiến bộ học tập, không ch�
 
 ---
 
-## 12. Ngoài phạm vi v1.0
+## 12. Chế độ 2v2 (v2.0)
 
-Các hạng mục sau chưa thuộc Battle System v1.0:
+Nguồn: [[ADR-019-2v2-battle|ADR-019]]. Mọi luật ở chương 4–5 và 8 áp dụng **cho từng người chơi**; chương này chỉ ghi phần khác 1v1.
 
-- 2v2 hoặc nhiều hơn 2 người trong một trận.
-- Team Battle, Survival và giải đấu.
+### 12.1. Cấu hình
+
+| Thuộc tính | 2v2 |
+|---|---|
+| Số người | 4, chia 2 đội × 2 người |
+| Số câu | **20 câu cho mỗi người** — cả 4 người nhận cùng 20 câu, cùng thứ tự |
+| Lượt trả lời | 80 (4 × 20) |
+| Điểm đội tối đa | **40** (2 × 20) |
+| Phương án / thời gian | 4 phương án, 12 giây cố định mỗi câu |
+| Đúng | +1 cho đội của người trả lời; phát Basic/Ultimate của nhân vật người đó |
+| Sai / hết giờ | 0 điểm; reset chuỗi **của người đó**; Stun 3 giây **chỉ người đó** |
+| Combo | Mỗi người có `correctStreak` riêng; đồng đội không cộng chuỗi cho nhau |
+
+**Luật quan trọng:** hai đồng đội **không** chia nhau bộ 20 câu. Mỗi người làm đủ 20 câu.
+
+### 12.2. Phòng, chia đội, tiến trình
+
+- Phòng 2v2 có 4 chỗ; vào bằng mã phòng như 1v1 ([[ADR-004-room-lifecycle|ADR-004]]); cần đăng nhập.
+- **Chủ phòng xếp người vào Đội A / Đội B** trong sảnh; máy chủ bắt buộc đúng 2 người/đội; đội bị khóa khi trận bắt đầu.
+- Cả 4 người chọn và Lock In nhân vật độc lập; được chọn trùng (kể cả cùng đội).
+- Mỗi người có đồng hồ, câu hiện tại, điểm, chuỗi và Stun riêng. Người ở câu 15 trong khi người khác ở câu 10 là bình thường. Không ai phải chờ ai.
+- Người làm xong 20 câu chuyển sang trạng thái chờ; không trả lời hay tấn công thêm.
+- Trận chỉ có kết quả khi **cả 4 người** đã hoàn thành.
+
+### 12.3. Tính kết quả
+
+1. `điểm đội = correctCount(thành viên 1) + correctCount(thành viên 2)`, tối đa 40. Đội cao điểm hơn thắng.
+2. Nếu bằng điểm: `teamCompletionTimeMs = max(completionTimeMs của 2 thành viên)`; đội có giá trị **thấp hơn** thắng. `completionTimeMs` của từng người dừng ở câu 20 theo [[ADR-012-completion-time-end-point|ADR-012]].
+3. Nếu vẫn bằng nhau: **hòa**.
+
+Máy chủ tính điểm đội từ các câu trả lời đã ghi nhận. Client chỉ hiển thị. Kết quả đội không che kết quả học tập cá nhân: mỗi người vẫn có thống kê và danh sách từ cần ôn riêng.
+
+### 12.4. Mục tiêu đòn đánh (chỉ là hình ảnh)
+
+- Mỗi câu đúng phát đòn của nhân vật người trả lời, nhắm vào một nhân vật đội kia.
+- Mục tiêu xoay vòng (round-robin) cố định giữa 2 đối thủ, tính từ thứ tự đòn đánh của đội tấn công.
+- Mục tiêu **không** trừ điểm, không đổi đồng hồ, không gây Stun, không khóa thao tác, không ảnh hưởng kết quả. Người bị nhắm chỉ có Hit Reaction.
+
+### 12.5. Mất kết nối và chủ phòng
+
+- Mất kết nối giữa trận: **đúng chính sách 1v1** của [[ADR-003-disconnect-and-abandonment|ADR-003]] — đồng hồ chạy tiếp, câu bỏ lỡ tự hết giờ, không xử thua, không có nút rời trận. Trận dài tối đa ≈ 20 × (12 + 3) giây = 5 phút.
+- Đóng hoặc chuyển tab trình duyệt = mất kết nối. Quay lại thì nhận snapshot và làm tiếp từ câu hiện tại; câu đã trả lời không bị tính hai lần.
+- Chủ phòng rời sảnh trước trận: chuyển quyền chủ theo [[ADR-004-room-lifecycle|ADR-004]]. Trong trận, chủ phòng không có quyền gì với điểm số.
+
+### 12.6. Dữ liệu kết quả 2v2
+
+Ngoài dữ liệu ở chương 9 cho từng người (`questionsTotal` = 20): `teamId` của mỗi người, điểm từng đội, `teamCompletionTimeMs`, đội thắng hoặc hòa, ảnh chụp cách chia đội.
+
+### 12.7. Điều kiện nghiệm thu 2v2
+
+1. Đúng 4 người, 2 đội × 2.
+2. Cả 4 nhận cùng 20 câu, cùng thứ tự; mỗi người làm đủ 20 câu độc lập.
+3. Điểm đội = tổng câu đúng 2 thành viên, tối đa 40.
+4. Sai/hết giờ chỉ Stun và reset chuỗi của người đó.
+5. Chuỗi và Ultimate của 4 người độc lập.
+6. Hòa điểm → so `max` completion time; bằng nhau → hòa.
+7. Mục tiêu đòn đánh không ảnh hưởng gameplay.
+8. Reconnect khôi phục đủ 4 tiến trình và điểm đội, không tính trùng.
+9. Kiểm thử tối thiểu: 40–0, 21–19, 20–20 phân định bằng thời gian, hòa tuyệt đối; 4 người khác tốc độ; một người xong trong khi đồng đội ở câu 12/20; một người hết giờ khi 3 người kia đúng.
+
+---
+
+## 13. Bố cục web (v2.0)
+
+Một ứng dụng Next.js, responsive; **không dùng Phaser/canvas** — nhân vật là sprite sheet chạy bằng CSS ([[ADR-020-roster-and-art-pipeline|ADR-020]]).
+
+- **Desktop:** arena bên cạnh khu câu hỏi.
+- **Điện thoại:** xếp dọc — arena ở trên, câu hỏi + 4 đáp án ở dưới. Không thu nhỏ bố cục desktop; nút đáp án to và nằm trong tầm ngón cái.
+- **2v2:** 4 nhân vật xếp 2 hàng/2 cột theo đội; điểm đội là số chính, điểm và tiến độ từng người hiển thị gọn. Phân biệt đội không chỉ bằng màu.
+- **Phím tắt 1–4** chọn đáp án trên desktop; có focus rõ ràng.
+- Hiệu ứng không bao giờ che câu hỏi, đáp án, đồng hồ hoặc Stun countdown.
+- Reduced Motion giảm rung, nhấp nháy, phóng to và mật độ hạt.
+- Không có xử lý "app chạy nền": chuyển/đóng tab là mất kết nối (§12.5).
+
+---
+
+## 14. Ngoài phạm vi v2.0
+
+Các hạng mục sau chưa thuộc Battle System v2.0:
+
+- Trận nhiều hơn 4 người, hoặc đội khác 2 người.
+- Survival, giải đấu, chế độ khán giả.
 - Ghép trận ngẫu nhiên toàn hệ thống.
 - Chat tự do hoặc voice chat trong trận.
 - HP/KO là điều kiện chiến thắng.
@@ -327,11 +410,12 @@ Các hạng mục sau chưa thuộc Battle System v1.0:
 - Nhân vật trả phí có lợi thế gameplay.
 - Kỹ năng có thể làm thay đổi đáp án, đồng hồ hoặc thời gian Stun của đối thủ.
 
-Các nội dung trên chỉ được đưa vào roadmap sau khi Battle System 1v1 được kiểm thử và cân bằng.
+- 2v2 chia đôi bộ câu (mỗi người 10 câu) hoặc 20 câu cho cả đội.
+- Nút "rời trận"/xử thua khi mất kết nối ([[ADR-003-disconnect-and-abandonment|ADR-003]]).
 
 ---
 
-## 13. Ghi chú cần kiểm chứng qua Playtest
+## 15. Ghi chú cần kiểm chứng qua Playtest
 
 Các thông số sau được chốt làm mặc định cho v1.0 nhưng cần đo lường trong thử nghiệm:
 
@@ -341,5 +425,15 @@ Các thông số sau được chốt làm mặc định cho v1.0 nhưng cần đ
 - Ultimate sau 3 câu đúng liên tiếp có xuất hiện quá thường xuyên hay không.
 - Độ dài animation có làm giảm khả năng đọc câu tiếp theo hay không.
 - Chênh lệch mạng, thiết bị và độ trễ có ảnh hưởng công bằng khi so sánh thời gian hoàn thành hay không.
+- 2v2: trận 20 câu (tối đa ≈ 5 phút) có quá dài với học sinh 10–12 tuổi không; 4 nhân vật trên màn hình điện thoại có đọc được không.
 
 Không điều chỉnh luật giữa trận. Mọi thay đổi sau playtest phải được ghi thành phiên bản GDD mới.
+
+---
+
+## 16. Lịch sử phiên bản
+
+| Phiên bản | Ngày | Thay đổi |
+|---|---|---|
+| 1.0 | 06/12/2026 | Battle 1v1: 15 câu, 12 s, combo 3 → Ultimate, Stun 3 s, thắng theo số câu đúng, tie-break thời gian hoàn thành |
+| 2.0 | 16/12/2026 | Thêm 2v2 (chương 12, [[ADR-019-2v2-battle\|ADR-019]]) và bố cục web responsive (chương 13). Ghi rõ điểm dừng completion time theo [[ADR-012-completion-time-end-point\|ADR-012]]. Không đổi luật 1v1. Đổi tên file `_v1.0` → `_v2.0` ([[ADR-018-web-v2-scope-and-source-of-truth\|ADR-018]]) |

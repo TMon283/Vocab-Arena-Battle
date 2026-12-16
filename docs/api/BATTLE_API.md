@@ -1,6 +1,6 @@
 # Battle API (M5.2, ADR-011)
 
-The 1v1 battle runs over the same `/ws` WebSocket as the lobby ([[ROOM_API]]). Rules: Battle GDD v1.0. The server owns the clock, the answer key, score, streak, stun and result. Every server message is the [[ADR-011-realtime-event-contract|ADR-011]] envelope with `matchId` set:
+The 1v1 battle runs over the same `/ws` WebSocket as the lobby ([[ROOM_API]]). Rules: Battle GDD v2.0 (1v1 part, unchanged from v1.0). The server owns the clock, the answer key, score, streak, stun and result. Every server message is the [[ADR-011-realtime-event-contract|ADR-011]] envelope with `matchId` set:
 
 ```json
 {"version":1,"eventId":"…","eventType":"QUESTION_STARTED","matchId":"…","sequence":42,"serverTimestamp":"…","payload":{…}}
@@ -8,9 +8,11 @@ The 1v1 battle runs over the same `/ws` WebSocket as the lobby ([[ROOM_API]]). R
 
 `sequence` only goes up: drop a message whose sequence you have already seen. Times are ISO-8601 UTC, durations are in ms. `side` is `YOU` or `OPPONENT` from the receiver's point of view. No account ids are ever sent.
 
+> **Will change for v2.0 (code phase, not yet implemented):** 2v2 ([[ADR-019-2v2-battle|ADR-019]]) extends `side` (`YOU`/`OPPONENT`) to player + team, adds team scores and a presentation target on attack events; the new roster ([[ADR-020-roster-and-art-pipeline|ADR-020]], migration V5) changes the `element` enum to `ICE_LIGHTNING/ICE/FIRE/VIOLET` and the skills. Payload details are written when that code is built; the [[ADR-011-realtime-event-contract|ADR-011]] envelope stays.
+
 ## Character catalog (M6)
 
-`GET /api/v1/characters` (signed in): the playable roster from Character GDD v1.0, each with `code, displayName, title, element (FIRE/ICE/WIND/LIGHT), archetype, shortBio`, asset keys, and `skills[{code, displayName, type: BASIC/ULTIMATE, trigger, animationKey, vfxKey, sfxKey, durationMs}]`. Characters are cosmetic: there are no stats.
+`GET /api/v1/characters` (signed in): the playable roster (today the v1.0 themes; v2.0 after V5), each with `code, displayName, title, element (FIRE/ICE/WIND/LIGHT), archetype, shortBio`, asset keys, and `skills[{code, displayName, type: BASIC/ULTIMATE, trigger, animationKey, vfxKey, sfxKey, durationMs}]`. Characters are cosmetic: there are no stats.
 
 ## Start
 

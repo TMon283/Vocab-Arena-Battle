@@ -22,7 +22,7 @@ source: repo/docs/adr/ADR-017-frontend-dependencies.md
 
 **Styling:** CSS Modules, built into Next.js, so no dependency is added. Game theme variables live in `globals.css`.
 
-**Not added yet:** Phaser. It will be added in M7 (latest is 4.2.1 on 2026-12-06; ADR-001 named Phaser 3, so the major version will be confirmed when M7 starts).
+**Not added yet:** Phaser. It will be added in M7 (latest is 4.2.1 on 2026-12-06; ADR-001 named Phaser 3, so the major version will be confirmed when M7 starts). *(Superseded 2026-12-16: Phaser will not be added — [[ADR-018-web-v2-scope-and-source-of-truth|ADR-018]], [[ADR-020-roster-and-art-pipeline|ADR-020]].)*
 
 ## Alternatives considered
 - Jest instead of Vitest: needs more configuration for TypeScript/ESM. Rejected.

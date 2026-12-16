@@ -1,11 +1,13 @@
 # VOCAB ARENA — GAME DESIGN DOCUMENT
-## Character System v1.0
+## Character System v2.0 (web)
 
-**Trạng thái:** Đề xuất thiết kế để tích hợp vào GDD tổng thể  
-**Phiên bản:** 1.0  
-**Phạm vi:** Character Catalog, Character Select, Skills, Animation, VFX, Progression và tích hợp Battle System  
+**Trạng thái:** ĐÃ DUYỆT (roster v2.0 theo [[ADR-020-roster-and-art-pipeline|ADR-020]], 16/12/2026)  
+**Phiên bản:** 2.0  
+**Phạm vi:** Character Catalog, Character Select (1v1 và 2v2), Skills, Animation, VFX, Progression và tích hợp Battle System  
 **Đối tượng người chơi:** 10–18 tuổi  
-**Tài liệu liên quan:** `VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md`
+**Tài liệu liên quan:** [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0|VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0.md]], ảnh turnaround tham chiếu trong `docs/archive/mobile-v2/art/`
+
+> **v2.0 đổi gì:** hệ/danh hiệu/chiêu của Akira, Ren, Sora (§4); pipeline Blender → sprite sheet → CSS (§9); trình bày 2v2 (§5.5, §7.4, §8). Luật kích hoạt skill, công bằng và an toàn giữ nguyên v1.0. Vẫn chỉ dùng 4 nhân vật nguyên bản; không dùng v1.1 Anime Crossover.
 
 > Nguyên tắc nền tảng: Nhân vật tạo bản sắc hình ảnh và cảm xúc cho trận đấu. Nhân vật không tạo lợi thế về kiến thức, tốc độ trả lời, số câu đúng hoặc kết quả thắng thua.
 
@@ -77,15 +79,15 @@ Mỗi nhân vật được chia thành các nhóm dữ liệu độc lập để
 |---|---|---|
 | `characterId` | String | ID ổn định, ví dụ `akira` |
 | `displayName` | String | Tên hiển thị |
-| `title` | String | Danh hiệu, ví dụ `Flame Striker` |
-| `element` | Enum | `FIRE`, `ICE`, `WIND`, `LIGHT` |
+| `title` | String | Danh hiệu, ví dụ `Frost Mage` |
+| `element` | Enum | `ICE_LIGHTNING`, `ICE`, `FIRE`, `VIOLET` (v2.0) |
 | `archetype` | Enum | Nhãn phong cách chiến đấu, chỉ mang tính hình ảnh |
 | `shortBio` | String | Giới thiệu ngắn |
 | `lore` | String | Câu chuyện nhân vật, tùy chọn |
 | `releaseVersion` | String | Phiên bản nhân vật được phát hành |
 | `isPlayable` | Boolean | Nhân vật có thể được chọn hay không |
 
-`element` và `archetype` chỉ dùng để phân loại hình ảnh/nội dung. Không tạo hệ khắc chế nguyên tố hoặc bonus sát thương trong v1.0.
+`element` và `archetype` chỉ dùng để phân loại hình ảnh/nội dung. Không tạo hệ khắc chế nguyên tố hoặc bonus sát thương.
 
 ## 3.2. Visual Data
 
@@ -125,54 +127,60 @@ Không lưu `damage`, `criticalRate`, `attackSpeed`, `cooldownReduction` hoặc 
 
 ---
 
-# 4. Character Roster v1.0
+# 4. Character Roster v2.0
 
-Tên nhân vật và skill bên dưới là concept nguyên bản đang đề xuất. Có thể thay đổi tên sau khi kiểm tra trùng thương hiệu/IP.
+Theo [[ADR-020-roster-and-art-pipeline|ADR-020]]. `code` giữ nguyên từ v1.0 để các trận cũ vẫn hợp lệ. Tên 4 chiêu mới (Akira, Sora) và mã `element` là đề xuất của Claude, chủ dự án có thể đổi trước khi viết migration V5. Ảnh tham chiếu: `docs/archive/mobile-v2/art/<code>_*.png`. Các model Blender đã làm được giữ nguyên.
 
-## 4.1. Akira — Flame Striker
+| `code` | Danh hiệu | Giới tính | `element` | `archetype` | Basic | Ultimate |
+|---|---|---|---|---|---|---|
+| `akira` | Ice-Lightning Mage | Nam | `ICE_LIGHTNING` | `MAGE` | Thunder Shard | Glacial Storm |
+| `yuna` | Frost Mage | Nữ | `ICE` | `MAGE` | Frost Needle | Crystal Blizzard |
+| `ren` | Flame Fighter | Nữ | `FIRE` | `FIGHTER` | Blazing Slash | Phoenix Burst |
+| `sora` | Violet Butterfly Mage | Nữ | `VIOLET` | `MAGE` | Violet Flutter | Amethyst Swarm |
 
-**Element:** FIRE  
-**Combat Identity:** Kiếm sĩ lửa, quyết đoán, dứt khoát, chuyển động mạnh.  
-**Visual Direction:** Tông đỏ, cam, đen; silhouette kiếm sĩ; hiệu ứng lửa có đường nét sắc và hướng chuyển động rõ.
+## 4.1. Akira — Ice-Lightning Mage
 
-### Basic Skill — Blazing Slash
+**Element:** ICE_LIGHTNING  
+**Combat Identity:** Pháp sư băng–sét, điềm tĩnh, ra đòn chính xác và nhanh.  
+**Visual Direction (theo ảnh tham chiếu):** tóc bạc; áo choàng dài trắng viền vàng, lót xanh dương đậm; giáp vai vàng; găng tay mọc tinh thể băng phát sáng xanh. Hiệu ứng: tinh thể băng xanh nhạt kèm tia sét trắng–xanh, đường nét sắc.
 
-- **Trigger:** Người chơi trả lời đúng, nhưng không kích hoạt Ultimate.
-- **Animation:** Akira hạ trọng tâm, rút kiếm, lao nhẹ về phía trước và chém ngang.
-- **VFX:** Vệt kiếm lửa cong, ember particles và impact burst nhỏ.
-- **SFX:** Tiếng rút kiếm, tiếng chém gọn và âm thanh lửa.
+### Basic Skill — Thunder Shard (`thunder_shard`)
+
+- **Trigger:** Trả lời đúng, không kích hoạt Ultimate.
+- **Animation:** Akira đưa găng tinh thể ra trước, bắn một mảnh băng tích điện về phía đối thủ.
+- **VFX:** Ice shard có tia sét bám quanh, spark nhỏ khi va chạm.
+- **SFX:** Tiếng tinh thể kết tinh, tiếng điện "tách" ngắn.
 - **Duration target:** 650–900 ms.
 
-### Ultimate Skill — Phoenix Burst
+### Ultimate Skill — Glacial Storm (`glacial_storm`)
 
-- **Trigger:** Câu trả lời đúng thứ ba liên tiếp trong chuỗi.
-- **Animation:** Akira nâng kiếm, lửa hội tụ thành hình phượng hoàng rồi thực hiện đòn chém kết thúc.
-- **VFX:** Phoenix silhouette, flame trail và burst ở điểm va chạm.
-- **SFX:** Âm thanh tích tụ năng lượng ngắn, tiếng phượng hoàng và impact.
+- **Trigger:** Câu đúng thứ ba liên tiếp.
+- **Animation:** Akira giơ hai tay, áo choàng tung lên; một vòng tinh thể hình thành trên không rồi giáng xuống cùng tia sét.
+- **VFX:** Vòng sigil băng, cột sét trắng–xanh có kiểm soát (không nhấp nháy mạnh), crystal burst.
+- **SFX:** Gió băng tích tụ, sấm ngắn, tiếng tinh thể vỡ.
 - **Duration target:** 1,400–1,900 ms.
-- **Presentation:** Có thể zoom camera nhẹ nhưng phải giữ câu hỏi kế tiếp dễ đọc.
 
 ### Signature Victory
 
-Akira tra kiếm, một vòng lửa nhỏ xoay quanh lưỡi kiếm rồi tan thành các đốm sáng.
+Akira hạ tay, các tinh thể trên găng tắt dần thành bụi sáng xanh; áo choàng rủ xuống.
 
 ## 4.2. Yuna — Frost Mage
 
 **Element:** ICE  
-**Combat Identity:** Pháp sư băng, chính xác, thanh thoát, chuyển động mềm.  
-**Visual Direction:** Xanh băng, trắng, bạc; tinh thể, tuyết và các đường hình học trong suốt.
+**Combat Identity:** Pháp sư băng, chính xác, thanh thoát, chuyển động mềm (giữ nguyên v1.0).  
+**Visual Direction (theo ảnh tham chiếu):** tóc trắng dài tết, mũ phù thủy tím nhạt có cánh trắng; váy và tay áo trắng–tím nhạt nhiều lớp như lông vũ; trượng vàng đầu trăng khuyết có cánh. Hiệu ứng: tinh thể, tuyết, đường hình học trong suốt.
 
-### Basic Skill — Frost Needle
+### Basic Skill — Frost Needle (`frost_needle`)
 
-- **Trigger:** Người chơi trả lời đúng, nhưng không kích hoạt Ultimate.
-- **Animation:** Yuna đưa tay hoặc trượng về phía trước, tạo một mũi băng và phóng về phía đối thủ.
+- **Trigger:** Trả lời đúng, không kích hoạt Ultimate.
+- **Animation:** Yuna đưa trượng về phía trước, tạo một mũi băng và phóng về phía đối thủ.
 - **VFX:** Ice shard, frost trail và crystal impact.
 - **SFX:** Âm thanh tinh thể kết tinh, tiếng phóng và tiếng va chạm trong trẻo.
 - **Duration target:** 650–900 ms.
 
-### Ultimate Skill — Crystal Blizzard
+### Ultimate Skill — Crystal Blizzard (`crystal_blizzard`)
 
-- **Trigger:** Câu trả lời đúng thứ ba liên tiếp trong chuỗi.
+- **Trigger:** Câu đúng thứ ba liên tiếp.
 - **Animation:** Yuna xoay trượng, tạo vòng ma pháp; các tinh thể băng xuất hiện và lao về phía đối thủ.
 - **VFX:** Vòng sigil băng, snow particles, crystal burst.
 - **SFX:** Âm thanh ma pháp băng và tiếng tinh thể vỡ nhẹ.
@@ -182,63 +190,67 @@ Akira tra kiếm, một vòng lửa nhỏ xoay quanh lưỡi kiếm rồi tan th
 
 Yuna chạm nhẹ vào một tinh thể băng lơ lửng; tinh thể tỏa sáng rồi vỡ thành bụi tuyết.
 
-## 4.3. Ren — Wind Phantom
+## 4.3. Ren — Flame Fighter
 
-**Element:** WIND  
-**Combat Identity:** Chiến binh tốc độ, linh hoạt, chuyển động nhanh và gọn.  
-**Visual Direction:** Xanh lá, ngọc lục bảo, trắng; dải gió, lá và đường chuyển động mảnh.
+**Element:** FIRE  
+**Combat Identity:** Chiến binh lửa, quyết đoán, ra đòn dứt khoát, chuyển động mạnh. Nhận bộ chiêu lửa của Akira v1.0.  
+**Visual Direction (theo ảnh tham chiếu):** tóc dài đỏ chuyển cam ở đuôi; trang phục đen–đỏ thẫm viền vàng, tà áo trắng phía trước; găng tay đen. Hiệu ứng: lửa có đường nét sắc và hướng chuyển động rõ, ember particles.
 
-### Basic Skill — Gale Dash
+### Basic Skill — Blazing Slash (`blazing_slash`)
 
-- **Trigger:** Người chơi trả lời đúng, nhưng không kích hoạt Ultimate.
-- **Animation:** Ren lướt nhanh qua một đoạn ngắn và tạo đường chém gió.
-- **VFX:** Wind arc, speed lines và leaf particles.
-- **SFX:** Tiếng gió lướt, tiếng chém nhẹ.
-- **Duration target:** 600–850 ms.
-
-### Ultimate Skill — Tempest Spiral
-
-- **Trigger:** Câu trả lời đúng thứ ba liên tiếp trong chuỗi.
-- **Animation:** Ren xoay người, tạo lốc xoáy và phóng luồng gió về phía đối thủ.
-- **VFX:** Spiral vortex, nhiều wind trails và impact ring.
-- **SFX:** Âm thanh gió tăng dần và kết thúc bằng một tiếng impact rõ.
-- **Duration target:** 1,400–1,900 ms.
-
-### Signature Victory
-
-Ren xoay người, một dải gió cuốn chiếc lá qua vai rồi biến mất.
-
-## 4.4. Sora — Light Guardian
-
-**Element:** LIGHT  
-**Combat Identity:** Hộ vệ ánh sáng, bình tĩnh, chính xác, có cảm giác cao quý.  
-**Visual Direction:** Vàng nhạt, trắng, xanh trời; tia sáng, vòng tròn và các hạt sáng nhỏ.
-
-### Basic Skill — Lumen Shot
-
-- **Trigger:** Người chơi trả lời đúng, nhưng không kích hoạt Ultimate.
-- **Animation:** Sora đưa tay hoặc vũ khí về phía trước, phóng một luồng sáng có hình dáng rõ.
-- **VFX:** Light projectile, subtle glow và impact sparkle.
-- **SFX:** Âm thanh ánh sáng trong, ngắn và không quá chói.
+- **Trigger:** Trả lời đúng, không kích hoạt Ultimate.
+- **Animation:** Ren hạ trọng tâm, lao nhẹ về phía trước và chém ngang bằng lưỡi lửa từ tay.
+- **VFX:** Vệt lửa cong, ember particles và impact burst nhỏ.
+- **SFX:** Tiếng lửa bùng, tiếng chém gọn.
 - **Duration target:** 650–900 ms.
 
-### Ultimate Skill — Stellar Nova
+### Ultimate Skill — Phoenix Burst (`phoenix_burst`)
 
-- **Trigger:** Câu trả lời đúng thứ ba liên tiếp trong chuỗi.
-- **Animation:** Sora tạo một vòng sigil, triệu hồi các điểm sáng rồi giải phóng một đợt năng lượng hình ngôi sao.
-- **VFX:** Star sigil, radial light rays và controlled bloom.
-- **SFX:** Âm thanh tích tụ rồi phát sáng bùng nổ.
+- **Trigger:** Câu đúng thứ ba liên tiếp.
+- **Animation:** Ren giơ tay, lửa hội tụ thành hình phượng hoàng rồi lao vào đối thủ.
+- **VFX:** Phoenix silhouette, flame trail và burst ở điểm va chạm.
+- **SFX:** Âm thanh tích tụ năng lượng ngắn, tiếng phượng hoàng và impact.
 - **Duration target:** 1,400–1,900 ms.
 
 ### Signature Victory
 
-Sora nâng tay, một vòng sao nhỏ xuất hiện phía sau rồi từ từ tan thành ánh sáng.
+Ren xoay người, một vòng lửa nhỏ quanh tay tan thành các đốm sáng.
+
+## 4.4. Sora — Violet Butterfly Mage
+
+**Element:** VIOLET  
+**Combat Identity:** Pháp sư bướm tím, nhẹ nhàng, bí ẩn, chuyển động uyển chuyển.  
+**Visual Direction (theo ảnh tham chiếu):** tóc dài trắng chuyển tím; mũ phù thủy tím đậm cài hoa và bướm; váy đen–tím nhiều lớp, tay áo bồng tím nhạt; họa tiết cánh bướm ở lưng. Hiệu ứng: bướm ánh tím, bụi sáng thạch anh tím.
+
+### Basic Skill — Violet Flutter (`violet_flutter`)
+
+- **Trigger:** Trả lời đúng, không kích hoạt Ultimate.
+- **Animation:** Sora phẩy tay, một đàn bướm tím nhỏ bay về phía đối thủ.
+- **VFX:** Butterfly particles, vệt sáng tím, sparkle khi va chạm.
+- **SFX:** Tiếng cánh vỗ nhẹ, chuông ngân ngắn.
+- **Duration target:** 650–900 ms.
+
+### Ultimate Skill — Amethyst Swarm (`amethyst_swarm`)
+
+- **Trigger:** Câu đúng thứ ba liên tiếp.
+- **Animation:** Sora giữ vành mũ, vòng ma pháp tím mở ra sau lưng; một bầy bướm tinh thể thạch anh tím xoáy về phía đối thủ.
+- **VFX:** Sigil tím, swarm bướm tinh thể, controlled bloom.
+- **SFX:** Âm thanh ma pháp tích tụ, nhiều tiếng cánh vỗ dồn lại, ngân sáng.
+- **Duration target:** 1,400–1,900 ms.
+
+### Signature Victory
+
+Sora nghiêng mũ chào, một con bướm đậu lên ngón tay rồi tan thành bụi sáng tím.
+
+## 4.5. Lưu ý an toàn hình ảnh
+
+Trang phục giữ theo model đã làm (quyết định chủ dự án). Yêu cầu "hình ảnh phù hợp lứa tuổi 10–18" của Pillar D, SAD BR-017 và `CLAUDE.md` §9 vẫn đứng; người rà soát pháp lý/an toàn ([[ADR_INDEX|ADR-008]]) có thể yêu cầu chỉnh trước khi phát hành. Nguồn gốc ảnh tham chiếu (có thể do AI tạo) nằm trong danh sách rủi ro ([[ADR-020-roster-and-art-pipeline|ADR-020]]).
 
 ---
 
 # 5. Skill Trigger và Combo Integration
 
-Character System phải tuân thủ tuyệt đối Battle System v1.0.
+Character System phải tuân thủ tuyệt đối Battle System v2.0 (luật 1v1 giữ nguyên v1.0).
 
 ## 5.1. Basic Attack
 
@@ -285,6 +297,13 @@ Phải phân biệt hai trạng thái:
 
 Đối thủ tấn công không được làm người chơi mất quyền trả lời hoặc chịu thêm hình phạt. Điều này bảo đảm mỗi người chỉ chịu penalty từ câu trả lời của chính mình.
 
+## 5.5. Trong 2v2
+
+- Mỗi người có `correctStreak` riêng (4 chuỗi độc lập). Đồng đội không cộng chuỗi cho nhau; câu đúng của người này không kích hoạt Ultimate của người kia.
+- Sai/hết giờ chỉ reset chuỗi và Stun người đó.
+- Mỗi đòn đánh nhắm vào một nhân vật đội kia theo vòng xoay cố định giữa 2 đối thủ ([[ADR-019-2v2-battle|ADR-019]]). Người bị nhắm chỉ có `HIT_REACT`.
+- Mỗi đòn phải nhìn ra được là của người nào (vị trí cố định, nhãn nickname).
+
 ---
 
 # 6. Animation State Machine
@@ -316,6 +335,8 @@ Thứ tự ưu tiên trình diễn:
 
 `INTRO` chỉ được dùng ở giai đoạn mở trận trước khi câu hỏi đầu tiên được mở.
 
+**Tối thiểu cho MVP web:** `IDLE`, `BASIC_ATTACK`, `ULTIMATE`, `STUN`, `HIT_REACT`. State còn thiếu (`INTRO`, `VICTORY`, `DEFEAT`, `DRAW`) dùng `IDLE` làm fallback.
+
 ## 6.3. Không khóa gameplay bởi animation
 
 - Battle state và Animation state là hai state machine riêng.
@@ -332,7 +353,7 @@ Thứ tự ưu tiên trình diễn:
 - Impact Layer: Hit spark, screen shake, impact flash.
 - UI Layer: Combo, skill-ready indicator, score feedback.
 
-Nếu dùng sprite sheet đơn giản, các layer có thể được ghép thành scene/container thay vì skeletal layers.
+Trên web v2.0, mỗi layer là một phần tử HTML chồng lên nhau (sprite nhân vật, sprite VFX, lớp impact); không có skeletal layer.
 
 ---
 
@@ -350,6 +371,8 @@ Nếu dùng sprite sheet đơn giản, các layer có thể được ghép thàn
 8. Khi cả hai đã lock-in, chuyển sang Battle Preparation.
 
 ## 7.2. Quy tắc lựa chọn
+
+- **Chỉ người đã đăng nhập, trong phòng PvP (1v1/2v2), mới chọn và dùng nhân vật** (chủ dự án chốt 16/12/2026). Khách luyện Solo không có nhân vật; đăng ký tài khoản không chọn hay khoá nhân vật — nhân vật được chọn ở Character Select mỗi khi vào phòng.
 
 - Trong MVP, cả 4 nhân vật khởi đầu được mở khóa để phục vụ thử nghiệm công bằng.
 - Cho phép hai người chọn cùng một nhân vật (mirror match) trong v1.0 để giảm độ phức tạp và tránh người chơi bị mất lựa chọn yêu thích.
@@ -370,6 +393,14 @@ Thông tin hiển thị:
 - Nút `LOCK IN`.
 
 Không hiển thị stat chiến đấu hoặc rarity trong MVP vì không có chỉ số gameplay khác nhau.
+
+## 7.4. Character Select trong 2v2
+
+1. Bốn người vào phòng; chủ phòng xếp 2 đội ([[ADR-019-2v2-battle|ADR-019]]).
+2. Cả bốn vào Character Select cùng lúc; mỗi người chọn và Lock In độc lập.
+3. Được chọn trùng, kể cả cùng đội.
+4. Mỗi thẻ người chơi hiện nhãn đội; trạng thái "đã khóa" hiển thị tách khỏi nhân vật đang chọn.
+5. Máy chủ lưu nhân vật và đội của cả 4 người; trận chỉ bắt đầu khi cả 4 đã khóa (hoặc hết giờ chọn, như 1v1).
 
 ---
 
@@ -396,9 +427,25 @@ Cosmetic có thể mở khóa qua nhiệm vụ học tập, sự kiện hoặc t
 
 Không áp dụng loot box/gacha trả phí cho trẻ em trong định hướng sản phẩm.
 
+## 8.3. Trình bày đấu trường (web)
+
+- **1v1:** hai nhân vật đối diện nhau; đòn đánh bay về phía đối thủ.
+- **2v2:** 4 nhân vật xếp 2 hàng/2 cột theo đội, mỗi người một vị trí cố định suốt trận; đội phân biệt bằng vị trí + nhãn, không chỉ bằng màu. Người đã xong 20 câu vẫn đứng trên sân. Không nhân vật nào bị "hạ gục".
+- Desktop: arena cạnh khu câu hỏi. Điện thoại: arena trên, câu hỏi dưới. Hiệu ứng không che đáp án.
+
 ---
 
 # 9. Animation và VFX Production Pipeline
+
+## 9.0. Pipeline v2.0: Blender → sprite sheet → CSS
+
+1. Dựng nhân vật hoàn toàn trong Blender từ ảnh turnaround (đã bỏ VRoid 13/12/2026): toon shading 3 tông + viền Line Art, A-pose, rig.
+2. Làm animation cho từng state; render cố định góc camera side-view ra từng khung hình (nền trong suốt).
+3. Ghép khung thành sprite strip hoặc atlas **PNG/WebP**, kèm file JSON mô tả số khung, kích thước khung và fps.
+4. Trên web, phát bằng CSS `steps()` hoặc Web Animations API trong component React; **không dùng Phaser/canvas**.
+5. Client chỉ map key → file qua manifest whitelist; key không có trong manifest dùng hiệu ứng chung (fallback), không làm hỏng trận.
+
+Mức chi tiết "đủ đọc ở kích thước sprite" là đủ; không cần chi tiết như render cận cảnh.
 
 ## 9.1. Asset Checklist cho mỗi nhân vật
 
@@ -444,8 +491,8 @@ characters/
       akira_victory
       akira_defeat
     vfx/
-      fire_slash
-      phoenix_burst
+      thunder_shard
+      glacial_storm
       akira_stun_effect
     sfx/
       akira_attack.wav
@@ -471,13 +518,13 @@ Tên file là ví dụ quy ước. Cần dùng cùng một convention cho mọi 
 
 Đây là target để sản xuất và cần kiểm tra trong game thực tế. Animation không được giữ input khóa.
 
-## 9.4. Mobile Performance
+## 9.4. Hiệu năng (web, desktop + điện thoại)
 
-- Ưu tiên sprite atlas và texture được tối ưu.
+- Ưu tiên sprite atlas/strip WebP đã nén; chỉ animate `transform`/`opacity`/`background-position`.
 - Chỉ preload asset của nhân vật đã chọn và các asset battle dùng chung.
 - Lazy-load artwork hoặc asset không cần thiết ở màn hình hiện tại.
 - Giới hạn số particle đồng thời; tránh hiệu ứng full-screen liên tục.
-- Dùng pooling cho particle/effect lặp lại.
+- Tái sử dụng phần tử hiệu ứng thay vì tạo mới liên tục.
 - Mục tiêu 60 FPS trên thiết bị phù hợp; phải có fallback ổn định tối thiểu 30 FPS trên thiết bị yếu được hỗ trợ.
 - Có tùy chọn Reduced Motion: giảm screen shake, flash, particle và camera zoom.
 - Không dùng nhấp nháy cường độ cao hoặc chuỗi flash nhanh.
@@ -519,11 +566,11 @@ Client chịu trách nhiệm:
   "eventId": "evt_123",
   "battleId": "battle_456",
   "playerId": "player_01",
-  "characterId": "akira",
+  "characterId": "ren",
   "skillId": "blazing_slash",
-  "animationKey": "akira_basic_attack",
-  "vfxKey": "fire_slash",
-  "sfxKey": "akira_attack",
+  "animationKey": "ren_basic_attack",
+  "vfxKey": "blazing_slash",
+  "sfxKey": "ren_attack",
   "questionNumber": 4,
   "serverTimestamp": 1796550000000
 }
@@ -536,11 +583,11 @@ Client chịu trách nhiệm:
   "eventId": "evt_124",
   "battleId": "battle_456",
   "playerId": "player_01",
-  "characterId": "akira",
+  "characterId": "ren",
   "skillId": "phoenix_burst",
-  "animationKey": "akira_ultimate",
+  "animationKey": "ren_ultimate",
   "vfxKey": "phoenix_burst",
-  "sfxKey": "akira_ultimate",
+  "sfxKey": "ren_ultimate",
   "questionNumber": 6,
   "comboThreshold": 3,
   "serverTimestamp": 1796550010000
@@ -554,15 +601,15 @@ Client chịu trách nhiệm:
   "eventId": "evt_125",
   "battleId": "battle_456",
   "playerId": "player_01",
-  "characterId": "akira",
-  "animationKey": "akira_stun",
-  "vfxKey": "akira_stun_effect",
+  "characterId": "ren",
+  "animationKey": "ren_stun",
+  "vfxKey": "ren_stun_effect",
   "stunDurationMs": 3000,
   "serverTimestamp": 1796550020000
 }
 ```
 
-Các payload trên là ví dụ. Contract chính thức phải dùng timestamp, ID, enum và quy tắc deduplication thống nhất với Battle API.
+Các payload trên là ví dụ. Contract chính thức là [[BATTLE_API]] (envelope [[ADR-011-realtime-event-contract|ADR-011]]); trong 2v2 payload thêm người chơi/đội và mục tiêu hiển thị, chi tiết quyết khi code.
 
 ## 10.4. Event Reliability
 
@@ -584,7 +631,7 @@ Các payload trên là ví dụ. Contract chính thức phải dùng timestamp, 
 | `character_code` | VARCHAR(50) | Unique: `akira`, `yuna`... |
 | `display_name` | VARCHAR(100) | Tên hiển thị |
 | `title` | VARCHAR(100) | Danh hiệu |
-| `element` | VARCHAR(20) | FIRE/ICE/WIND/LIGHT |
+| `element` | VARCHAR(20) | ICE_LIGHTNING/ICE/FIRE/VIOLET (v2.0, migration V5) |
 | `archetype` | VARCHAR(30) | Visual archetype |
 | `short_bio` | TEXT | Mô tả ngắn |
 | `portrait_asset_key` | VARCHAR(150) | Asset key |
@@ -626,7 +673,11 @@ Các payload trên là ví dụ. Contract chính thức phải dùng timestamp, 
 
 ## 11.4. `battle_players`
 
-Bảng này cần lưu `character_id` đã khóa cho từng người trong một trận để kết quả trận không bị ảnh hưởng nếu catalog thay đổi sau đó.
+Bảng này cần lưu `character_id` đã khóa cho từng người trong một trận để kết quả trận không bị ảnh hưởng nếu catalog thay đổi sau đó. Repo hiện dùng `match_players.character_code` (V4); 2v2 thêm đội cho mỗi người (V5+).
+
+## 11.5. Migration V5 cho roster v2.0 (làm ở giai đoạn code)
+
+Không sửa V1–V4. V5: mở rộng CHECK `element` (`ICE_LIGHTNING`, `VIOLET`); cập nhật title/archetype/short_bio/element của `akira`, `ren`, `sora`; chuyển `blazing_slash`, `phoenix_burst` sang `ren` (key `ren_*`); xoá `gale_dash`, `tempest_spiral`, `lumen_shot`, `stellar_nova`; thêm `thunder_shard`, `glacial_storm`, `violet_flutter`, `amethyst_swarm`. Chi tiết và file phải sửa theo: [[ADR-020-roster-and-art-pipeline|ADR-020]].
 
 ---
 
@@ -645,7 +696,7 @@ Bảng này cần lưu `character_id` đã khóa cho từng người trong một
 
 # 13. Acceptance Criteria
 
-Character System v1.0 được xem là đạt yêu cầu khi:
+Character System v2.0 được xem là đạt yêu cầu khi:
 
 1. Character Catalog trả về đủ 4 nhân vật MVP và dữ liệu cần thiết.
 2. Người chơi có thể xem portrait, artwork và thông tin nhân vật.
@@ -662,10 +713,14 @@ Character System v1.0 được xem là đạt yêu cầu khi:
 13. Asset lỗi có fallback; client không crash nếu thiếu VFX hoặc SFX phụ.
 14. Các nhân vật không có chênh lệch chỉ số ảnh hưởng kết quả.
 15. Reduced Motion giảm được hiệu ứng chuyển động mạnh.
+16. Catalog trả về roster v2.0 đúng bảng §4 (hệ, danh hiệu, chiêu).
+17. Trong 2v2, 4 người chọn độc lập, chuỗi/Ultimate độc lập, mục tiêu đòn chỉ là hình ảnh.
 
 ---
 
 # 14. Prototype Implementation Plan
+
+> Sprint 1–4 dưới đây là kế hoạch v1.0, đã thực hiện tới M6 (catalog + Character Select). Việc của v2.0 (migration V5, sprite CSS, 2v2) theo kế hoạch code riêng sau khi tài liệu được duyệt.
 
 ## Sprint 1 — Character Data & Selection
 
@@ -701,7 +756,7 @@ Character System v1.0 được xem là đạt yêu cầu khi:
 
 # 15. Decisions và Open Questions
 
-## Đã chốt trong Character System v1.0
+## Đã chốt (v1.0, vẫn đúng ở v2.0)
 
 - Character chỉ khác nhau về hình ảnh, skill presentation, animation, VFX và SFX.
 - Mỗi nhân vật có Basic và Ultimate trong MVP.
@@ -711,18 +766,30 @@ Character System v1.0 được xem là đạt yêu cầu khi:
 - Cho phép mirror match.
 - Không có gacha hoặc pay-to-win.
 
-## Cần chốt trước khi sản xuất asset hàng loạt
+## Đã chốt ở v2.0 (16/12/2026)
 
-1. Art format cuối cùng: 2D sprite/skeletal hay 2.5D.
-2. Battle camera: Side View hay camera cinematic có giới hạn.
-3. Công cụ animation cuối cùng: sprite sheet, Spine 2D hay pipeline khác.
-4. Character name/lore cuối cùng sau khi kiểm tra trùng tên và quyền sở hữu trí tuệ.
-5. Kích thước canvas, safe area và target device cụ thể.
+- Art format: model 3D Blender toon + Line Art, render ra sprite sheet 2D (§9.0). Camera side-view.
+- Công cụ phát: CSS `steps()` / Web Animations API; không Phaser, không Spine.
+- Roster và hệ mới theo §4 ([[ADR-020-roster-and-art-pipeline|ADR-020]]).
 
-**Khuyến nghị mặc định cho prototype:** 2D anime, side-view, animation sprite/skeletal; chỉ dùng camera zoom nhẹ cho Ultimate; ưu tiên mobile-first và thiết kế responsive cho web.
+## Còn mở
+
+1. Tên 4 chiêu mới và mã `element` (đề xuất của Claude) — chủ dự án xác nhận trước V5.
+2. Thư mục Blender `asset/characters/Yuna` đang chứa thiết kế phù thủy tím, theo roster mới là **Sora** — cần xác nhận lại tên.
+3. Kiểm tra trùng tên/IP cho tên nhân vật và chiêu.
+4. Rà soát trang phục theo lứa tuổi (§4.5).
 
 ---
 
 # 16. Summary
 
-Character System là lớp trình diễn và cá tính của Vocab Arena, được tích hợp với Battle System thông qua các event logic. Server quyết định câu trả lời, combo và skill trigger; client chịu trách nhiệm phát animation, VFX và SFX. Mỗi nhân vật có bộ Basic/Ultimate riêng nhưng không có lợi thế gameplay. Thiết kế này giúp nhóm phát triển mở rộng roster mà không phải viết lại Battle Engine, đồng thời giữ công bằng và phù hợp nhóm người chơi 10–18 tuổi.
+Character System là lớp trình diễn và cá tính của Vocab Arena, được tích hợp với Battle System thông qua các event logic. Server quyết định câu trả lời, combo và skill trigger; client chịu trách nhiệm phát animation, VFX và SFX. Mỗi nhân vật có bộ Basic/Ultimate riêng nhưng không có lợi thế gameplay.
+
+---
+
+# 17. Lịch sử phiên bản
+
+| Phiên bản | Ngày | Thay đổi |
+|---|---|---|
+| 1.0 | 06/12/2026 | Roster gốc: Akira Fire, Yuna Ice, Ren Wind, Sora Light |
+| 2.0 | 16/12/2026 | Roster mới theo ảnh turnaround (Akira Ice-Lightning, Ren Flame nhận chiêu lửa, Sora Violet, Yuna giữ nguyên); pipeline Blender → sprite → CSS; trình bày 2v2; đổi tên file `_v1.0` → `_v2.0` ([[ADR-020-roster-and-art-pipeline\|ADR-020]]) | Thiết kế này giúp nhóm phát triển mở rộng roster mà không phải viết lại Battle Engine, đồng thời giữ công bằng và phù hợp nhóm người chơi 10–18 tuổi.

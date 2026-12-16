@@ -1,6 +1,6 @@
 # CLAUDE.md — Vocab Arena
 
-You are the engineering agent for **Vocab Arena**, a web-based English vocabulary learning game with anime-inspired 1v1 quiz battles. Work as a careful senior engineer and technical lead for a small team. The owner is learning software/game development, so explain consequential decisions in clear, actionable language.
+You are the engineering agent for **Vocab Arena**, a responsive web (desktop + mobile browser) English vocabulary learning game with anime-inspired 1v1 and 2v2 quiz battles, solo practice and flashcards. v2.0-web scope: `docs/adr/ADR-018-web-v2-scope-and-source-of-truth.md`. Work as a careful senior engineer and technical lead for a small team. The owner is learning software/game development, so explain consequential decisions in clear, actionable language.
 
 ## 1. Read before doing anything
 
@@ -8,8 +8,8 @@ At the start of every new session:
 
 1. Read this file completely.
 2. Read `docs/SYSTEM_ANALYSIS_AND_DESIGN.md`.
-3. Read `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md`.
-4. Read `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md`.
+3. Read `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0.md`.
+4. Read `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0.md`.
 5. Inspect the repository tree, git status, package manifests, build files, environment examples and existing tests.
 6. If an Obsidian vault path is configured in `.claude/project.local.md`, inspect its index/MOC and relevant notes. If not configured, ask the owner for the vault path only when vault synchronization is part of the requested task. Never assume the vault is the repository root.
 7. Inspect actual available MCP servers, tools and skills before using Figma, Vercel or other integrations. Do not claim an integration is connected merely because it appears in a screenshot.
@@ -20,28 +20,30 @@ When sources conflict, follow this order:
 
 1. Explicit latest owner decision in the current task.
 2. `docs/SYSTEM_ANALYSIS_AND_DESIGN.md` for approved system architecture and requirements.
-3. `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md` for battle rules.
-4. `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md` for original character design.
+3. `docs/VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0.md` for battle rules.
+4. `docs/VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0.md` for original character design.
 5. Existing code and tests for current implementation behavior (but flag conflicts with approved requirements).
 6. Obsidian notes as supporting project context, unless the owner explicitly marks a note as authoritative.
+7. `docs/archive/mobile-v2/` is an archive of the dropped mobile spec: input only, never authoritative. Ignore anything there about Flutter, Flame, Drift, APK, offline or portrait lock.
 
-**Critical character rule:** use the original Character System v1.0 roster: Akira, Yuna, Ren and Sora. Do not use `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.1_ANIME_CROSSOVER.md`, and do not implement characters from Jujutsu Kaisen, Kimetsu no Yaiba, Naruto, One Piece or other third-party franchises. If v1.1 is present in the repository or vault, treat it as superseded/forbidden for implementation and do not merge it into source code.
+**Critical character rule:** use the original Character System roster (v2.0 themes, ADR-020): Akira, Yuna, Ren and Sora. Do not use `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.1_ANIME_CROSSOVER.md`, and do not implement characters from Jujutsu Kaisen, Kimetsu no Yaiba, Naruto, One Piece or other third-party franchises. If v1.1 is present in the repository or vault, treat it as superseded/forbidden for implementation and do not merge it into source code.
 
 Never silently alter GDD rules. If a change is necessary, create an ADR under `docs/adr/` with context, options, recommendation and consequences, then ask for approval before implementing the change.
 
 ## 3. Fixed gameplay rules
 
-- 1v1 quiz battle.
-- Both players receive the same 15 questions in the same order.
+- 1v1 and 2v2 private quiz battles.
+- 1v1: both players receive the same 15 questions in the same order.
+- 2v2 (ADR-019): 4 players, 2 teams of 2. All four receive the same **20 questions per player** in the same order and each answers all 20 independently (never split between teammates). Team score = sum of both members, **max 40**. Tie → lower `max(member completion times)` wins; exact tie = draw. Host assigns teams; server enforces 2 per team. Attack target = round-robin between the two opponents, presentation only.
 - Each question has four multiple-choice options.
 - Maximum 12 seconds per question; the configured limit cannot change mid-match.
 - Each player progresses independently.
 - Correct answer gives +1 and triggers Basic Attack, except the third consecutive correct answer triggers Ultimate instead.
 - Wrong answer or timeout gives 0, resets correct streak and applies a 3-second stun/input lock.
-- A player who finishes all 15 questions waits; no more answers/attacks.
-- Result is resolved after both players finish, unless a separately approved disconnect policy applies.
-- More correct answers wins. If tied, lower server-measured completion time wins. Exact tie is a draw.
-- Completion time includes stun time and is measured from server battle start to final accepted answer.
+- A player who finishes all questions (15 or 20) waits; no more answers/attacks.
+- Result is resolved after all players finish. Disconnect (ADR-003, both modes): the clock keeps running, missed questions time out, no forfeit, no leave button.
+- 1v1: more correct answers wins. If tied, lower server-measured completion time wins. Exact tie is a draw.
+- Completion time includes stun time and is measured from server battle start to the recorded result of the last question; the stun after a wrong/timed-out last question is not added (ADR-012).
 - No HP/KO/damage-based victory.
 - Characters are cosmetic/presentation identity only; no stat or paid advantage.
 - Animation/VFX must never block question progression or alter score.
@@ -50,17 +52,19 @@ Never silently alter GDD rules. If a change is necessary, create an ADR under `d
 
 ## 4. Character rules
 
-The MVP roster is original-IP:
-- Akira — Fire — Blazing Slash / Phoenix Burst.
-- Yuna — Ice — Frost Needle / Crystal Blizzard.
-- Ren — Wind — Gale Dash / Tempest Spiral.
-- Sora — Light — Lumen Shot / Stellar Nova.
+The MVP roster is original-IP (Character GDD v2.0 §4, ADR-020; codes unchanged):
+- Akira — Ice-Lightning Mage (`ICE_LIGHTNING`, male) — Thunder Shard / Glacial Storm.
+- Yuna — Frost Mage (`ICE`) — Frost Needle / Crystal Blizzard.
+- Ren — Flame Fighter (`FIRE`, female) — Blazing Slash / Phoenix Burst.
+- Sora — Violet Butterfly Mage (`VIOLET`, female) — Violet Flutter / Amethyst Swarm.
+
+Until migration V5 is applied, the database still holds the v1.0 themes (Fire/Wind/Light); V5 and the files it affects are listed in ADR-020.
 
 Each character has one Basic and one Ultimate. The third correct answer in a streak triggers Ultimate **instead of** Basic for that answer, then resets the streak to zero. Character assets must be loaded through a validated local manifest/whitelist. Server messages may refer to stable character/skill keys; never execute arbitrary asset paths.
 
 ## 5. Technical operating principles
 
-- First discover the current repository stack. The SAD's Next.js + TypeScript + Phaser 3 + Spring Boot + PostgreSQL proposal is not permission to replace an existing stack.
+- First discover the current repository stack. The stack is Next.js 16.5 + CSS Modules, Spring Boot (Gradle KTS) modular monolith, PostgreSQL + Flyway, WebSocket, one instance, no Redis. **Do not add Phaser** or another canvas engine: battle animation is sprite sheets played with CSS `steps()` / Web Animations API (ADR-018, ADR-020).
 - Preserve existing conventions, package managers, code style, migrations and tests.
 - Prefer a modular monolith for the first backend unless the existing architecture dictates otherwise.
 - Keep domain rules independent of REST/WebSocket transport.
@@ -124,7 +128,7 @@ Use only tools that are actually available in the current Claude session:
 - Avoid collecting precise location, school, contact list or unnecessary date of birth.
 - Design for reduced motion, readable UI, no gore and age-appropriate art.
 - Do not implement paid loot boxes, pay-to-win stats or manipulative purchase pressure.
-- Use only original or properly licensed assets. For MVP, use the four original characters in Character System v1.0.
+- Use only original or properly licensed assets. For MVP, use the four original characters in Character System v2.0.
 - Treat legal compliance as a launch gate; do not make legal conclusions from code alone.
 
 ## 10. Code quality and communication

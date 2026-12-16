@@ -10,7 +10,7 @@ source: repo/docs/testing/M2_BATTLE_DOMAIN_TESTS.md
 
 Package `com.vocabarena.battle.domain` (`backend/src/main/java/...`) is pure Java with no Spring, database or WebSocket imports. Tests live in `backend/src/test/java/com/vocabarena/battle/domain/` and use JUnit 5 with mock questions (`MockQuestions`, 15 questions × 4 options, option `a` is always correct).
 
-Rules come from [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0]], [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0]], [[ADR-010-question-timer-start|ADR-010]] and [[ADR-012-completion-time-end-point|ADR-012]].
+Rules come from [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0]] (1v1 part), [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0]], [[ADR-010-question-timer-start|ADR-010]] and [[ADR-012-completion-time-end-point|ADR-012]].
 
 ## Public API (domain)
 

@@ -1,12 +1,12 @@
 # VOCAB ARENA — SYSTEM ANALYSIS & DESIGN (SAD)
 
 **Document ID:** VA-SAD-001  
-**Version:** 1.3  
-**Status:** Approved baseline — technology stack accepted (ADR-001, 2026-12-06); remaining open decisions tracked in `docs/adr/ADR_INDEX.md`  
+**Version:** 2.0 (web)  
+**Status:** Approved baseline v2.0-web (ADR-018, 2026-12-16); open decisions tracked in `docs/adr/ADR_INDEX.md`  
 **Product:** Vocab Arena — Anime-style English Vocabulary Battle  
 **Audience:** Product owner, analyst, UX/UI, frontend, backend, QA, DevOps, content and art teams
 
-> Source-of-truth note: This SAD uses `VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md` and the **original** `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md` as game-design inputs. Do not use `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.1_ANIME_CROSSOVER.md` or replace the original four original-IP characters with licensed anime characters. The original Character System roster is Akira, Yuna, Ren and Sora.
+> Source-of-truth note: This repository is the **only** source of truth ([[ADR-018-web-v2-scope-and-source-of-truth|ADR-018]]). This SAD uses `VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0.md` and `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0.md` (original IP) as game-design inputs. The mobile v2.0 specification in `docs/archive/mobile-v2/` is archived input only; when it disagrees with this repository, the repository wins. Do not use `VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.1_ANIME_CROSSOVER.md` or replace the four original-IP characters with licensed anime characters. The roster is Akira, Yuna, Ren and Sora (v2.0 themes, [[ADR-020-roster-and-art-pipeline|ADR-020]]).
 
 ---
 
@@ -18,23 +18,25 @@
 | 1.1 | 2026-12-06 | Owner decisions after Phase 0 discovery: ADR-001, ADR-012, ADR-013, ADR-014, ADR-015 accepted. No battle rule changed. |
 | 1.2 | 2026-12-06 | ADR-010 accepted (per-player question timer); ADR-013 amended (repository root = vault folder). No battle rule changed. |
 | 1.3 | 2026-12-06 | ADR-005, ADR-009, ADR-016 accepted. Implementation note §8: vocabulary is stored as `vocabulary_items` with a `meanings_vi TEXT[]` column and one topic per row (a simplification of `vocabulary_translations` + `vocabulary_topic_map`; see V1 migration). |
+| 2.0 | 2026-12-16 | v2.0-web ([[ADR-018-web-v2-scope-and-source-of-truth\|ADR-018]]): the mobile app plan is dropped and its useful decisions merged here. MVP adds **2v2** ([[ADR-019-2v2-battle\|ADR-019]]), **Flashcards** for accounts ([[ADR-021-flashcard-scheduler\|ADR-021]]), the **new roster** and CSS sprite animation without Phaser ([[ADR-020-roster-and-art-pipeline\|ADR-020]]). GDD files renamed to `_v2.0`. 1v1 rules unchanged. New: BR-018…BR-022, FR-2V2-*, FR-FLASH-*, journeys D/E, data model §8.4, screens §12, post-MVP roadmap §16. |
 
 ---
 
 # 1. Executive Summary
 
-Vocab Arena is a web-based, multiplayer English vocabulary learning game for users aged 10–18. The product combines multiple-choice vocabulary practice with an anime-inspired 1v1 battle presentation. Two players receive the same 15-question set in the same order, but answer independently. Correct answers trigger the selected character's Basic Attack, or Ultimate when the answer completes a streak of three correct answers. An incorrect answer or timeout gives no point, resets the streak and applies a three-second stun. The player with more correct answers wins. If correct counts tie, the lower server-measured completion time wins; if that also ties, the match is a draw.
+Vocab Arena is a responsive web game (desktop and mobile browser) for learning English vocabulary, for users aged 10–18. The product combines multiple-choice vocabulary practice with an anime-inspired battle presentation in private 1v1 and 2v2 rooms, plus solo practice and flashcards. In 1v1, two players receive the same 15-question set in the same order, but answer independently; in 2v2, all four players each answer the same 20 questions and the team score is the sum of both members (maximum 40). Correct answers trigger the selected character's Basic Attack, or Ultimate when the answer completes a streak of three correct answers. An incorrect answer or timeout gives no point, resets the streak and applies a three-second stun. The player with more correct answers wins. If correct counts tie, the lower server-measured completion time wins; if that also ties, the match is a draw.
 
-The battle animation is presentation, not combat simulation: there is no HP/KO victory condition and no character stat advantage. Character identity comes from art direction, animation, VFX, SFX and skill presentation. The first roster is the original character set in Character System v1.0: Akira (Fire), Yuna (Ice), Ren (Wind), Sora (Light).
+The battle animation is presentation, not combat simulation: there is no HP/KO victory condition and no character stat advantage. Character identity comes from art direction, animation, VFX, SFX and skill presentation. The roster is the original character set in Character System v2.0: Akira (Ice-Lightning Mage), Yuna (Frost Mage), Ren (Flame Fighter), Sora (Violet Butterfly Mage).
 
-This document defines a proposed system architecture and delivery baseline. The first implementation task is repository and environment discovery. The team must not assume that the proposed stack is already selected or configured.
+**Current state (2026-12-16):** the 1v1 web game is implemented (M0–M6: auth, solo practice, private rooms, WebSocket + reconnect, battle UI, character select, tested battle domain). v2.0 adds 2v2, flashcards, the new roster and sprite animation on the same stack.
 
 # 2. Source Documents, Precedence and Decisions
 
 ## 2.1 Design inputs
 
-1. [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0|VOCAB_ARENA_GDD_BATTLE_SYSTEM_v1.0.md]] — authoritative battle rules.
-2. [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0|VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v1.0.md]] — authoritative original-IP character design, character data, skills, animation states, asset pipeline and selection flow.
+1. [[VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0|VOCAB_ARENA_GDD_BATTLE_SYSTEM_v2.0.md]] — authoritative battle rules (1v1 unchanged from v1.0; 2v2 in chapter 12; web layout in chapter 13).
+2. [[VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0|VOCAB_ARENA_GDD_CHARACTER_SYSTEM_v2.0.md]] — authoritative original-IP character design, character data, skills, animation states, asset pipeline and selection flow.
+- Archived input only: `docs/archive/mobile-v2/` (mobile spec v2.0, mobile GDDs, `ADR-MOB-*`, legal checklists, turnaround art). Design of this revision: [[2026-12-16-web-v2-design]].
 3. Product brief in project conversations — web/app, English vocabulary translation, private rooms, room codes, solo practice and 1v1 competition, target age 10–18.
 4. Screenshot of Claude plugin/skill list — available integrations to inspect at runtime: Figma, Find skills, Headroom skill, Ponytail, roblox-dev, skill-creator, Superpowers, Unity, Unreal Engine Skills and Vercel.
 
@@ -46,20 +48,20 @@ This document defines a proposed system architecture and delivery baseline. The 
 - Do not introduce HP-based victory, damage-based winner calculation, pay-to-win stats, gacha or real-time action combat.
 - Do not silently change the GDD rules. Raise conflicts as an ADR (Architecture Decision Record) and request approval.
 
-## 2.3 Requirements that are fixed by GDD v1.0
+## 2.3 Requirements that are fixed by the Battle GDD (BR-001…017 from v1.0, BR-018…022 from v2.0)
 
 | ID | Rule |
 |---|---|
-| BR-001 | 1v1 real-time quiz battle |
-| BR-002 | 15 questions per player, same questions and order for both players |
+| BR-001 | 1v1 and 2v2 real-time quiz battle in private rooms |
+| BR-002 | 1v1: 15 questions per player, same questions and order for both players (2v2: BR-018) |
 | BR-003 | Four multiple-choice options per question |
 | BR-004 | Maximum 12 seconds per question (configurable between matches, immutable during a match) |
 | BR-005 | Correct answer = +1 correct; trigger Basic Attack unless the answer completes a three-correct streak |
 | BR-006 | Every third consecutive correct answer triggers Ultimate instead of Basic for that answer |
 | BR-007 | Wrong answer or timeout = 0 point, streak reset, three-second stun |
 | BR-008 | Each player advances independently; a faster player does not wait for the opponent |
-| BR-009 | A player who finishes all 15 questions waits; no more answers or attacks |
-| BR-010 | Match resolves after both players finish |
+| BR-009 | A player who finishes all questions (15 or 20) waits; no more answers or attacks |
+| BR-010 | Match resolves after all players finish (both in 1v1, all four in 2v2) |
 | BR-011 | Winner is determined by correct count; tie-break by lower completion time; exact tie = draw |
 | BR-012 | Completion time is server-measured from battle start to final accepted answer and includes stun time incurred between questions; it stops when the server records the result of question 15 (no stun is added after question 15 — ADR-012) |
 | BR-013 | No HP/KO or damage-based winner calculation |
@@ -67,6 +69,11 @@ This document defines a proposed system architecture and delivery baseline. The 
 | BR-015 | Animation/VFX never blocks question progression or changes authoritative battle state |
 | BR-016 | A hit reaction caused by an opponent is visual only and must not stun or block answering |
 | BR-017 | Provide reduced-motion settings and avoid gore, intense flashing and age-inappropriate character presentation |
+| BR-018 | 2v2: four players in two teams of two; all four receive the same 20 questions in the same order and **each answers all 20 independently** (never split between teammates) |
+| BR-019 | 2v2: team score = sum of both members' correct answers, maximum 40; streak, Ultimate and stun stay per player |
+| BR-020 | 2v2: higher team score wins; tie → lower `max(member completion times)` wins; exact tie = draw (ADR-019) |
+| BR-021 | 2v2: the host assigns teams; server enforces 2 per team; frozen at match start |
+| BR-022 | 2v2: attack target is a deterministic round-robin between the two opponents, presentation only |
 
 ## 2.4 Clarifications to preserve
 
@@ -76,14 +83,15 @@ This document defines a proposed system architecture and delivery baseline. The 
 - The GDD calls the time tie-break “completion time”. Use server timestamps, not client clocks.
 - **Completion time end point (ADR-012, accepted 2026-12-06):** completion time stops at the server timestamp when the result of question 15 is recorded (accepted answer time, or the question deadline on timeout). If question 15 is wrong or times out, the player still gets 0 for it and the streak resets; the 3-second stun animation may play, but those 3 seconds are not added to completion time because there is no next question to wait for.
 - If players finish at different times, the first finisher remains in `WAITING_FOR_OPPONENT`; match result is not final until both finish or an explicit disconnect/forfeit policy is approved.
-- Disconnect, reconnect, abandonment, draw handling for disconnects and rematch policy need product approval before ranked matchmaking. For MVP, private-room friendly matches can use a clearly disclosed reconnect grace period and mark unresolved abandonment separately rather than silently awarding a win.
+- Disconnect policy (ADR-003, both modes): the disconnected player's clock keeps running, missed questions time out, no forfeit, no leave button; reconnect continues from the current question. Closing or switching the browser tab counts as a disconnect.
 
 # 3. Product Goals and Non-Goals
 
 ## 3.1 Goals
 
 - Make vocabulary practice engaging through visible character reactions and skill animation.
-- Enable solo practice and private 1v1 rooms with room codes.
+- Enable solo practice and private 1v1 and 2v2 rooms with room codes.
+- Let signed-in players review vocabulary with flashcards on a simple, versioned schedule.
 - Make answer correctness the primary determinant of success.
 - Provide useful post-match learning feedback: missed words, accuracy, answer time and review.
 - Support a small team through data-driven character definitions and reusable rendering components.
@@ -92,21 +100,23 @@ This document defines a proposed system architecture and delivery baseline. The 
 
 ## 3.2 Non-goals for MVP
 
-- 2v2, guilds, tournaments, global ranked seasons.
+- Guilds, tournaments, global ranked seasons, public matchmaking.
 - Open-world movement, action combat, physics combat or character progression stats.
 - User-generated chat, voice chat, public direct messaging or open friend discovery.
 - Paid random rewards, loot boxes, stat boosts or paid competitive advantages.
 - Third-party anime crossover content.
-- Native mobile applications unless separately approved.
+- Native mobile applications (Flutter/Flame/APK), offline play, app-store release — dropped by ADR-018.
+- Canvas game engines (Phaser/PixiJS) — battle animation is CSS sprites (ADR-020).
+- After MVP (roadmap §16, not specified here): teacher portal + LLM-assisted content, organisations/centres, guest progress storage and migration, in-app report form, teacher/admin password reset, "my wrong words" flashcard deck.
 - AI-generated vocabulary/answer content in live ranked matches without editorial validation.
 
 # 4. Users, Roles and Core Journeys
 
 ## 4.1 Roles
 
-- **Guest/Visitor:** views public product information; may try a limited demo if allowed by privacy policy.
+- **Guest/Visitor:** may use solo practice; nothing is stored. 1v1, 2v2 and flashcards require sign-in (ADR-002).
 - **Player:** practices solo, creates/joins a private room, selects a character and plays.
-- **Room Host:** configures topic, difficulty and translation direction; starts a private match.
+- **Room Host:** chooses the mode (1v1/2v2), topic, difficulty and translation direction; assigns teams in 2v2; starts a private match.
 - **Content Editor/Admin:** curates vocabulary, distractors, topic tags and publication status.
 - **Support/Moderator:** handles reports and account safety requests; no unrestricted access to child data.
 - **Parent/Guardian (future/where required):** consent, supervision and account-related controls, subject to legal review.
@@ -132,6 +142,23 @@ Solo practice should reuse the vocabulary/question domain but not need the multi
 6. Server freezes match configuration and creates a common 15-question set.
 7. Both players answer independently.
 8. Server resolves the match and sends result plus review data.
+
+### D. Private 2v2
+1. Signed-in host creates a room and chooses **2v2**, topic, difficulty and direction.
+2. Server creates a room code; capacity four.
+3. Three other signed-in players join with the code.
+4. Host assigns two players to Team A and two to Team B; server enforces 2 per team.
+5. All four select and lock a character independently (mirror picks allowed).
+6. Server freezes configuration and teams, and creates one 20-question set.
+7. Each player answers all 20 independently; wrong/timeout stuns only that player.
+8. When all four finish, server resolves the team result (BR-020) and sends each player their own review.
+
+### E. Flashcards (signed-in)
+1. Player opens Flashcards and picks a topic.
+2. Cards are the topic's `PUBLISHED` vocabulary items; due cards come first.
+3. Player sees the front, reveals the back, rates Again / Hard / Good / Easy.
+4. Server computes the next due time with `interval-v1` (ADR-021) and stores the review event.
+5. Summary shows how many cards were reviewed and how many are due later.
 
 ### C. Post-match review
 1. Show winner/draw and character victory/defeat presentation.
@@ -162,10 +189,10 @@ Solo practice should reuse the vocabulary/question domain but not need the multi
 ## 5.3 Room and match
 
 - FR-ROOM-001: Create private room with unique, expiring, non-sequential room code.
-- FR-ROOM-002: Room capacity is two players for MVP.
+- FR-ROOM-002: Room capacity is two (1v1) or four (2v2), fixed by the mode chosen at creation.
 - FR-ROOM-003: Host selects topic, difficulty and translation direction.
-- FR-ROOM-004: Server validates both players are ready and have locked characters.
-- FR-ROOM-005: Server generates the 15-question set and identical order for both players.
+- FR-ROOM-004: Server validates all players (2 or 4) are ready and have locked characters.
+- FR-ROOM-005: Server generates the question set (15 for 1v1, 20 for 2v2) with identical order for all players, reusing the same selection code for both modes.
 - FR-ROOM-006: Question progress is independent per player.
 - FR-ROOM-007: Server validates every answer and deadline.
 - FR-ROOM-008: Prevent duplicate answer submission and replayed requests.
@@ -174,20 +201,40 @@ Solo practice should reuse the vocabulary/question domain but not need the multi
 - FR-ROOM-011: Reconnect restores authoritative match state.
 - FR-ROOM-012: Do not expose correct answers for future questions to clients before their question is closed. A client should receive only current question and options; server retains answer key.
 
+## 5.3a 2v2 (ADR-019)
+
+- FR-2V2-001: Host assigns each member to Team A or B in the lobby; the server rejects a start unless each team has exactly two members.
+- FR-2V2-002: Teams are snapshotted at match start and cannot change.
+- FR-2V2-003: All four players receive the same 20 questions; each has independent progress, timer, streak and stun.
+- FR-2V2-004: Team score is computed by the server from accepted answers; result by BR-020.
+- FR-2V2-005: Attack events carry a presentation target chosen by round-robin; the target's state never changes.
+- FR-2V2-006: Disconnect follows ADR-003; reconnect restores all four progress tracks and team scores without double scoring.
+- FR-2V2-007: Result shows team outcome plus each player's own statistics and review list.
+
+## 5.3b Flashcards (ADR-021)
+
+- FR-FLASH-001: Flashcards are available to signed-in accounts only.
+- FR-FLASH-002: The player chooses a topic; cards are that topic's `PUBLISHED` `vocabulary_items`.
+- FR-FLASH-003: Ratings Again / Hard / Good / Easy update the card's schedule with `interval-v1`; the server computes due times.
+- FR-FLASH-004: Store each review as an event (rating, reviewedAt, scheduler version, previous and next due) and the card's current state per user.
+- FR-FLASH-005: Times are stored in UTC; "due today" uses the browser's time zone.
+- FR-FLASH-006: Studying a card without rating it does not change its schedule; an unpublished item keeps its history but leaves the deck.
+
 ## 5.4 Character
 
-- FR-CHAR-001: Use the original four-character roster from Character System v1.0: Akira, Yuna, Ren, Sora.
-- FR-CHAR-002: Each character has portrait, select artwork, battle atlas/renderer manifest, animation manifest, VFX manifest and SFX manifest.
+- FR-CHAR-001: Use the original four-character roster from Character System v2.0: Akira (Ice-Lightning Mage), Yuna (Frost Mage), Ren (Flame Fighter), Sora (Violet Butterfly Mage).
+- FR-CHAR-002: Each character has portrait, select artwork, sprite-sheet animation manifest, VFX manifest and SFX manifest.
 - FR-CHAR-003: Each character has exactly one Basic and one Ultimate skill in MVP.
 - FR-CHAR-004: Every character has equal competitive rules and no numerical gameplay advantage.
-- FR-CHAR-005: Character selection supports mirror matches.
+- FR-CHAR-005: Character selection supports mirror matches (in 2v2 also within the same team).
 - FR-CHAR-006: Character ID is locked at match start.
 - FR-CHAR-007: Client uses a whitelist mapping of character/skill IDs to local asset manifests; never executes arbitrary asset paths from server messages.
 - FR-CHAR-008: Missing asset falls back to a generic animation/effect and must not break battle.
+- FR-CHAR-009 (owner, 2026-12-16): characters are only available to signed-in players inside a PvP room (1v1/2v2), chosen at Character Select after joining the room. Guests never see or use characters (solo practice has no character), and registration does not pick or lock a character.
 
 ## 5.5 UI, accessibility and safety
 
-- FR-UI-001: Responsive desktop and mobile layouts.
+- FR-UI-001: Responsive desktop and mobile-browser layouts (desktop: arena beside the question area; phone: arena above, question and four answers below; 2v2: four characters in 2×2 grouped by team).
 - FR-UI-002: Question and answer controls remain readable during animation.
 - FR-UI-003: Reduced Motion option reduces camera shake, flash, particle density and movement.
 - FR-UI-004: No open text/voice chat in MVP.
@@ -208,7 +255,7 @@ Solo practice should reuse the vocabulary/question domain but not need the multi
 | NFR-SEC-003 | Security | Validate payload schema, authorization and room membership on every event |
 | NFR-PRIV-001 | Privacy | Minimize personal data; avoid public real names, exact location and unnecessary birth-date collection |
 | NFR-PRIV-002 | Privacy | Define retention, deletion, access control and incident response |
-| NFR-ACCESS-001 | Accessibility | Keyboard navigation, visible focus, sufficient contrast and reduced motion |
+| NFR-ACCESS-001 | Accessibility | Keyboard navigation (keys 1–4 select an answer on desktop), visible focus, sufficient contrast, team state not shown by colour alone, and reduced motion |
 | NFR-MAINT-001 | Maintainability | Modular domain boundaries, automated tests, documented API/event contracts |
 | NFR-OBS-001 | Observability | Structured logs, metrics and trace/correlation IDs; never log passwords, tokens or full child profiles |
 
@@ -221,7 +268,7 @@ Targets are initial engineering targets, not guarantees. Validate them with load
 The product is a web application. A proposed implementation is:
 
 - **Frontend:** Next.js + TypeScript.
-- **Battle presentation:** Phaser 3 embedded in the web client for 2D character scene, animation and VFX.
+- **Battle presentation (v2.0, ADR-018/020):** sprite sheets rendered from Blender, played with CSS `steps()` / Web Animations API inside the Next.js app. **No Phaser or canvas engine.**
 - **Backend:** Spring Boot (Java) modular monolith with REST for ordinary operations and WebSocket/STOMP or a simpler authenticated WebSocket protocol for realtime match events.
 - **Database:** PostgreSQL.
 - **Realtime cache/presence:** Redis when needed for room presence, distributed coordination or horizontal scaling; not mandatory for the first local prototype.
@@ -230,20 +277,20 @@ The product is a web application. A proposed implementation is:
 - **Design:** Figma for wireframes/components if connector access is available.
 - **Documentation:** Markdown source of truth mirrored/linked from an Obsidian vault.
 
-**Decision status (ADR-001, accepted 2026-12-06):** the owner approved Next.js + TypeScript, Phaser 3, Java Spring Boot built with **Gradle Kotlin DSL (`build.gradle.kts`)**, PostgreSQL and WebSocket. Redis is added only when the architecture demonstrably needs it (for example multi-instance presence), via a new ADR. Discovery (2026-12-06) found no existing application code, so no migration is involved.
+**Decision status (ADR-001, accepted 2026-12-06; Phaser part superseded by ADR-018 on 2026-12-16):** the owner approved Next.js + TypeScript (16.5, CSS Modules, ADR-017), ~~Phaser 3~~, Java Spring Boot built with **Gradle Kotlin DSL (`build.gradle.kts`)**, PostgreSQL and WebSocket. Redis is added only when the architecture demonstrably needs it (for example multi-instance presence), via a new ADR. Discovery (2026-12-06) found no existing application code, so no migration is involved.
 
 **Repository and vault layout (ADR-013, amended 2026-12-06):** the Git repository root is the Obsidian vault folder `D:\Project\Vocab Arena Battle\Vocab Arena Battle OV`. Docs in `docs/` are both repository docs and vault notes (single copy); code lives in `backend/`, `frontend/`, `contracts/` and `infra/`; `.obsidian/` is git-ignored.
 
 ## 7.2 Logical components
 
-1. **Web UI:** authentication, dashboard, room lobby, character select, practice, battle HUD, result and review.
-2. **Battle Renderer:** Phaser scene, character sprite/skeletal renderer, animation controller, VFX/SFX controller, reduced-motion handling.
+1. **Web UI:** authentication, dashboard, room lobby (with 2v2 team slots), character select, practice, flashcards, battle HUD, result and review.
+2. **Battle Renderer:** React components that play character and VFX sprite sheets with CSS, an animation queue, SFX controller and reduced-motion handling; layout for 1v1 and 2v2.
 3. **API Layer:** account/profile, vocabulary, room, character catalog, history and admin content APIs.
 4. **Room Service:** room lifecycle, host permissions, room code, readiness and player presence.
 5. **Battle Orchestrator:** match creation, question progression, server timers, answer validation, stun, streak, completion and result.
 6. **Vocabulary Service:** content selection, distractor generation from curated pool, question snapshot.
 7. **Character Catalog:** validated character/skill manifests and playable status.
-8. **Persistence:** users, rooms/matches, question snapshots, answer events, vocabulary and review data.
+8. **Persistence:** users, rooms/matches, teams, question snapshots, answer events, vocabulary, flashcard states and review events.
 9. **Realtime Gateway:** authenticated event transport, sequence numbers, replay protection and reconnect snapshots.
 10. **Admin/Content Tooling:** vocabulary review and character/asset manifest validation.
 
@@ -310,7 +357,7 @@ src/
   types/
 ```
 
-The battle renderer should receive typed presentation events and snapshots. It must not calculate correctness, score or winner.
+The battle renderer should receive typed presentation events and snapshots. It must not calculate correctness, score or winner. (The tree above was the v1.0 proposal; follow the actual `frontend/src/features/` layout. There is no `game/scenes/` engine layer in v2.0.)
 
 # 8. Data Model
 
@@ -335,6 +382,9 @@ Use relational storage for durable business data. Store immutable match snapshot
 - `match_questions`: match, sequence, question content snapshot/version and question metadata.
 - `match_answers`: match, player, question sequence, selected option, correctness, response time, timeout flag, stun duration.
 - `learning_reviews`: user, vocabulary item, source match/practice, review status and next review date.
+- `flashcard_states` (v2.0): user, vocabulary item, current interval (days), due time (UTC), scheduler version, last rating; one row per user × item.
+- `flashcard_reviews` (v2.0): append-only review events — user, item, rating, reviewedAt, scheduler version, previous due, next due.
+- 2v2 additions (v2.0): `rooms.mode` and `matches.mode` (`ONE_VS_ONE` / `TWO_VS_TWO`); `room_members.team` and `match_players.team` (`A`/`B`, null in 1v1); per-team result (score, team completion time, outcome) on the match.
 - `audit_events`: sensitive administrative changes and moderation/security events, with restricted access.
 
 ## 8.2 Data model diagram
@@ -353,14 +403,23 @@ erDiagram
   VOCABULARY_ITEMS ||--o{ LEARNING_REVIEWS : reviewed
   USERS ||--o{ LEARNING_REVIEWS : owns
   CHARACTERS ||--o{ CHARACTER_SKILLS : has
+  USERS ||--o{ FLASHCARD_STATES : studies
+  VOCABULARY_ITEMS ||--o{ FLASHCARD_STATES : card
+  USERS ||--o{ FLASHCARD_REVIEWS : rates
+  VOCABULARY_ITEMS ||--o{ FLASHCARD_REVIEWS : reviewed
   TOPICS ||--o{ VOCABULARY_TOPIC_MAP : maps
   VOCABULARY_ITEMS ||--o{ VOCABULARY_TOPIC_MAP : tagged
 ```
 
+## 8.3a Implementation note (v2.0)
+
+Exact table/column names for 2v2 and flashcards are decided in the code plan. The current schema is V1–V4 (`vocabulary_items`, accounts, matches, characters); the roster change is migration V5 (ADR-020).
+
 ## 8.3 Data integrity
 
 - Use unique constraints for character code, room code hash, user identity and match/player pair.
-- Ensure exactly two match players for 1v1 before battle starts.
+- Ensure exactly two match players for 1v1, or four with exactly two per team for 2v2, before battle starts.
+- New tables/columns come only through new Flyway migrations (V5 and later); never edit V1–V4 (ADR-016).
 - Ensure one accepted answer per player per question.
 - Use transaction/atomic update for answer acceptance and score/streak updates.
 - Use optimistic version or event sequence to reject stale duplicate requests.
@@ -399,10 +458,12 @@ stateDiagram-v2
   ANSWERING --> STUNNED: wrong or timeout
   ANSWER_CORRECT --> WAITING_FOR_QUESTION: next question
   STUNNED --> WAITING_FOR_QUESTION: stun ended
-  WAITING_FOR_QUESTION --> COMPLETED: all 15 answered
+  WAITING_FOR_QUESTION --> COMPLETED: all 15 (1v1) / 20 (2v2) answered
   COMPLETED --> WAITING_FOR_OPPONENT
   WAITING_FOR_OPPONENT --> MATCH_FINISHED: opponent completed
 ```
+
+In 2v2, `WAITING_FOR_OPPONENT` means waiting for **all three** other players; the match-level `RESULT_PENDING` lasts until the fourth player completes. `ROOM_WAITING → CHARACTER_SELECT` needs four members and valid teams.
 
 ## 9.3 Server-side answer algorithm (pseudocode)
 
@@ -439,7 +500,7 @@ submitAnswer(matchId, playerId, questionId, optionId, requestId):
       player.status = STUNNED
       stunEndsAt = serverNow + 3000ms
       emit PLAYER_STUN_STARTED
-      if this was question 15: completionTime = recordedAt - battleStart (ADR-012; stun not added)
+      if this was the last question (15 or 20): completionTime = recordedAt - battleStart (ADR-012; stun not added)
       else: schedule next-question opening at stunEndsAt
 
   broadcast only allowed presentation/progress events
@@ -527,6 +588,10 @@ REST endpoints are illustrative and must be aligned with existing project conven
 | POST | `/api/v1/matches/{matchId}/character` | Lock character selection |
 | GET | `/api/v1/matches/{matchId}/result` | Retrieve result |
 | GET | `/api/v1/me/reviews` | Retrieve vocabulary review list |
+| GET | `/api/v1/flashcards/topics/{topic}` | Cards for a topic with the user's due state (v2.0, proposed) |
+| POST | `/api/v1/flashcards/reviews` | Submit a rating; server returns the next due time (v2.0, proposed) |
+
+Room creation takes a `mode` (`ONE_VS_ONE`/`TWO_VS_TWO`); team assignment is a host command in the lobby. Exact contracts are written in `docs/api/` at code time.
 
 Answer submission should normally use authenticated WebSocket command during an active battle. If REST fallback is implemented, it must use the same domain application service and idempotency rules.
 
@@ -547,10 +612,12 @@ Answer submission should normally use authenticated WebSocket command during an 
 13. Vocabulary review.
 14. Settings (sound, reduced motion, privacy).
 15. Admin vocabulary management (internal).
+16. 2v2 lobby with team slots (host assigns A/B).
+17. Flashcards: topic picker, card (front/back), rating buttons, session summary.
 
 ## 12.1 Battle screen hierarchy
 
-- Header: both players' nickname, character portrait and correct-count progress.
+- Header: every player's nickname, character portrait and correct-count progress (2v2: grouped by team with team score).
 - Arena: two original characters, animation/VFX and non-blocking impact feedback.
 - Question area: prompt, four answer choices, 12-second timer.
 - Local status: current question, streak, Ultimate readiness, stun countdown.
@@ -558,6 +625,14 @@ Answer submission should normally use authenticated WebSocket command during an 
 - Result overlay: only after server emits final result.
 
 Mobile must use a deliberate responsive composition rather than scaling down desktop. The answer controls must remain large, reachable and visible while effects play.
+
+## 12.2 Responsive layout (v2.0)
+
+- **Desktop:** arena beside the question area; keys **1–4** select answers.
+- **Phone:** stacked — arena on top, prompt and four large answer buttons below.
+- **2v2:** four characters in two rows/columns grouped by team; team score is the main number, each player's progress shown compactly; teams distinguished by position and label, not colour only.
+- Switching or closing the tab is a disconnect (ADR-003); there is no "app in background" handling.
+- Reduced motion unchanged (BR-017).
 
 # 13. Security, Privacy and Child Safety
 
@@ -597,7 +672,9 @@ Do not create public leaderboards exposing sensitive child information. Use pseu
 
 ## 15.1 Unit tests
 
-- Question selection and 15-question snapshot.
+- Question selection and 15/20-question snapshot.
+- 2v2 team score, `max` completion-time tie-break and draw.
+- `interval-v1` flashcard scheduler.
 - Correct/wrong/timeout evaluation.
 - Streak and Ultimate trigger.
 - Stun timing.
@@ -618,6 +695,8 @@ Do not create public leaderboards exposing sensitive child information. Use pseu
 - Timeout racing with answer records exactly one outcome.
 - First finisher waits; result only resolves when second finishes (unless approved disconnect policy).
 - Reconnect restores authoritative progress without replaying score.
+- 2v2: four players same 20 questions; team totals 40–0, 21–19, 20–20 decided by `max` completion time, exact draw; one teammate done while the other is on 12/20; reconnect restores all four tracks.
+- Flashcards: each rating from interval 0 and >0, 365-day cap, Again = 10 min, due-today across a time-zone boundary, guest is refused.
 
 ## 15.3 End-to-end tests
 
@@ -675,7 +754,7 @@ Work in vertical slices. Do not build all UI, backend and animation in isolation
 - Minimal placeholder characters first.
 
 ## Phase 5 — Character and presentation pipeline
-- Use original Character System v1.0 roster.
+- Use the original roster (done in M6 with v1.0 themes; v2.0 themes in Phase 6b).
 - Build one end-to-end character asset pipeline, then second.
 - Character selection and lock-in.
 - Animation/VFX/SFX manifests and fallback.
@@ -687,10 +766,25 @@ Work in vertical slices. Do not build all UI, backend and animation in isolation
 - Privacy/security review and moderation/support baseline.
 - Performance and reconnect testing.
 
+## Phase 6b — v2.0-web additions (ADR-018)
+- Migration V5 and code changes for the new roster (ADR-020); CSS sprite player with fallback.
+- 2v2: extend the battle domain to four players in teams (TDD first), then lobby/team UI and realtime payloads.
+- Flashcards: schema, `interval-v1` scheduler (TDD), topic picker and study screen.
+- Responsive pass for desktop and phone, keyboard shortcuts.
+
 ## Phase 7 — Closed beta
 - Invite-only cohort with consent/age flows reviewed.
 - Measure retention, match completion, learning outcomes and technical errors.
 - Fix confusing questions and unfair edge cases before public launch.
+- Not before ADR-008 (legal/guardian) is closed: do not give the game to real students before then.
+
+## After MVP (roadmap only, not specified)
+- Teacher portal + LLM-assisted content import (archived ADR-MOB-007/008/009 as input).
+- Organisations / English centres.
+- Guest progress storage and migration to an account (archived ADR-MOB-003).
+- In-app report form; nickname rule rejecting phone numbers, e-mails and URLs (archived ADR-MOB-017).
+- Teacher/admin password reset.
+- "My wrong words" flashcard deck.
 
 # 17. Risks and Mitigations
 
@@ -705,6 +799,9 @@ Work in vertical slices. Do not build all UI, backend and animation in isolation
 | Unapproved anime IP | Legal/launch risk | Use only original Akira/Yuna/Ren/Sora designs and owned/licensed assets |
 | Stack mismatch | Rework | Inspect repository before choosing or migrating technology |
 | Claude plugin unavailable | Workflow interruption | Detect actual connected tools; continue with local files and manual fallback |
+| 2v2 workload (battle domain is 1v1-only today) | Heaviest MVP task, schedule slip | Extend the domain with TDD before UI; reuse 1v1 question selection |
+| Character outfits vs ages 10–18 | Launch block | Models kept by owner decision; BR-017 still applies; legal/safety review (ADR-008) may require changes |
+| Provenance of reference art (possibly AI-generated) | IP risk | Keep on risk list; final in-game sprites are the owner's own Blender renders |
 
 # 18. Open Decisions / ADR Backlog
 
@@ -728,6 +825,11 @@ Status of each ADR is tracked in [[ADR_INDEX|docs/adr/ADR_INDEX.md]].
 - [[ADR-014-implementation-order|ADR-014]]: Build the pure battle domain (M2) before the vocabulary system (M3). — **Accepted 2026-12-06**
 - [[ADR-015-claude-tooling-policy|ADR-015]]: Claude plugin/skill usage policy. — **Accepted 2026-12-06**
 - [[ADR-016-persistence-and-migrations|ADR-016]]: Persistence (Spring JDBC + Flyway on PostgreSQL, Testcontainers for integration tests). — **Accepted 2026-12-06**
+- [[ADR-017-frontend-dependencies|ADR-017]]: Frontend dependencies (Next.js 16.5, Vitest, Prettier) and CSS Modules. — **Accepted 2026-12-06**
+- [[ADR-018-web-v2-scope-and-source-of-truth|ADR-018]]: v2.0 returns to the web; repo is the only source of truth; MVP scope; mobile spec archived; no Phaser. — **Accepted 2026-12-16**
+- [[ADR-019-2v2-battle|ADR-019]]: 2v2 — 20 questions per player, team ≤ 40, host assigns teams, `max` completion-time tie-break, round-robin cosmetic target, ADR-003 disconnect. — **Accepted 2026-12-16**
+- [[ADR-020-roster-and-art-pipeline|ADR-020]]: New roster themes and Blender → sprite → CSS pipeline; migration V5. — **Accepted 2026-12-16**
+- [[ADR-021-flashcard-scheduler|ADR-021]]: Flashcards for accounts, `interval-v1`. — **Accepted 2026-12-16**
 
 # 19. Definition of Done
 
@@ -746,12 +848,14 @@ A feature is not done merely because it renders.
 
 # Appendix A — Original Character System Reference
 
-Use the original Character System v1.0 only:
+Use the original Character System v2.0 roster only (ADR-020):
 
-- **Akira — Flame Striker:** Blazing Slash / Phoenix Burst.
-- **Yuna — Frost Mage:** Frost Needle / Crystal Blizzard.
-- **Ren — Wind Phantom:** Gale Dash / Tempest Spiral.
-- **Sora — Light Guardian:** Lumen Shot / Stellar Nova.
+- **Akira — Ice-Lightning Mage** (`ICE_LIGHTNING`): Thunder Shard / Glacial Storm.
+- **Yuna — Frost Mage** (`ICE`): Frost Needle / Crystal Blizzard.
+- **Ren — Flame Fighter** (`FIRE`): Blazing Slash / Phoenix Burst.
+- **Sora — Violet Butterfly Mage** (`VIOLET`): Violet Flutter / Amethyst Swarm.
+
+(v1.0 themes — Akira Fire, Ren Wind, Sora Light — are replaced. Character codes are unchanged.)
 
 Their element/archetype is visual classification only. No elemental counter, damage stat, HP advantage or paid power is allowed.
 
@@ -765,6 +869,8 @@ Their element/archetype is visual classification only. No elemental counter, dam
 | Stun | Three-second input lock after wrong/timeout |
 | Hit Reaction | Visual-only reaction when opponent's attack event is shown |
 | Completion time | Server-measured elapsed time from match start to player's final accepted answer |
+| Team completion time | 2v2 tie-break: the later (`max`) of the two teammates' completion times |
+| `interval-v1` | Versioned flashcard scheduler (ADR-021) |
 | Question snapshot | Immutable question/options version used in a match |
 | Server authority | Backend owns answer validation, score, timers and result |
 | Manifest | Whitelisted mapping from stable IDs to client assets |
