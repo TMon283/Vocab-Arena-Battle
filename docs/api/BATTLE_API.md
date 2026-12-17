@@ -8,11 +8,11 @@ The 1v1 battle runs over the same `/ws` WebSocket as the lobby ([[ROOM_API]]). R
 
 `sequence` only goes up: drop a message whose sequence you have already seen. Times are ISO-8601 UTC, durations are in ms. `side` is `YOU` or `OPPONENT` from the receiver's point of view. No account ids are ever sent.
 
-> **Will change for v2.0 (code phase, not yet implemented):** 2v2 ([[ADR-019-2v2-battle|ADR-019]]) extends `side` (`YOU`/`OPPONENT`) to player + team, adds team scores and a presentation target on attack events; the new roster ([[ADR-020-roster-and-art-pipeline|ADR-020]], migration V5) changes the `element` enum to `ICE_LIGHTNING/ICE/FIRE/VIOLET` and the skills. Payload details are written when that code is built; the [[ADR-011-realtime-event-contract|ADR-011]] envelope stays.
+> **Will change for v2.0 (code phase, not yet implemented):** 2v2 ([[ADR-019-2v2-battle|ADR-019]]) extends `side` (`YOU`/`OPPONENT`) to player + team, adds team scores and a presentation target on attack events; the new roster ([[ADR-020-roster-and-art-pipeline|ADR-020]]) is already live since migration V5 (M6-003). Payload details are written when that code is built; the [[ADR-011-realtime-event-contract|ADR-011]] envelope stays.
 
 ## Character catalog (M6)
 
-`GET /api/v1/characters` (signed in): the playable roster (today the v1.0 themes; v2.0 after V5), each with `code, displayName, title, element (FIRE/ICE/WIND/LIGHT), archetype, shortBio`, asset keys, and `skills[{code, displayName, type: BASIC/ULTIMATE, trigger, animationKey, vfxKey, sfxKey, durationMs}]`. Characters are cosmetic: there are no stats.
+`GET /api/v1/characters` (signed in): the playable roster v2.0 (Character GDD v2.0 §4), each with `code, displayName, title, element (ICE_LIGHTNING/ICE/FIRE/VIOLET), archetype, shortBio`, asset keys, and `skills[{code, displayName, type: BASIC/ULTIMATE, trigger, animationKey, vfxKey, sfxKey, durationMs}]`. Characters are cosmetic: there are no stats.
 
 ## Start
 

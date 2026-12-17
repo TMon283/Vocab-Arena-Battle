@@ -74,12 +74,12 @@ const CHARACTERS = [
   {
     code: "akira",
     displayName: "Akira",
-    title: "Flame Striker",
-    element: "FIRE",
-    shortBio: "Kiếm sĩ lửa.",
+    title: "Ice-Lightning Mage",
+    element: "ICE_LIGHTNING",
+    shortBio: "Pháp sư băng–sét.",
     skills: [
-      skill("blazing_slash", "Blazing Slash", "BASIC"),
-      skill("phoenix_burst", "Phoenix Burst", "ULTIMATE"),
+      skill("thunder_shard", "Thunder Shard", "BASIC"),
+      skill("glacial_storm", "Glacial Storm", "ULTIMATE"),
     ],
   },
   {
@@ -212,11 +212,11 @@ describe("Private rooms", () => {
       side: "YOU",
       questionNumber: 1,
       characterId: "akira",
-      skillId: "blazing_slash",
+      skillId: "thunder_shard",
     });
     socket.emit("QUESTION_STARTED", { ...q1, number: 2, prompt: "dog" });
     expect(screen.getByText("Câu 1: Chính xác!")).toBeTruthy();
-    expect(screen.getByText("🔥 Bạn (Akira) tung Blazing Slash!")).toBeTruthy();
+    expect(screen.getByText("⚡ Bạn (Akira) tung Thunder Shard!")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "dog" })).toBeTruthy();
 
     const stats = { correct: 14, wrong: 1, timeout: 0, longestStreak: 9, completionTimeMs: 61200 };
@@ -279,11 +279,11 @@ describe("Private rooms", () => {
     const lockIn = screen.getByRole("button", { name: "LOCK IN" }) as HTMLButtonElement;
     expect(lockIn.disabled).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: /Akira — Flame Striker/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Akira — Ice-Lightning Mage/ }));
     expect(JSON.parse(socket.sent[0])).toEqual({ type: "CHARACTER_PICK", characterId: "akira" });
     socket.emit("BATTLE_STATE", { ...selecting, yourCharacter: "akira" });
     expect(
-      screen.getByRole("button", { name: /Akira — Flame Striker/ }).getAttribute("aria-pressed"),
+      screen.getByRole("button", { name: /Akira — Ice-Lightning Mage/ }).getAttribute("aria-pressed"),
     ).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "LOCK IN" }));
     expect(JSON.parse(socket.sent[1])).toEqual({ type: "CHARACTER_LOCK", characterId: "akira" });

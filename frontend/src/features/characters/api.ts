@@ -1,4 +1,4 @@
-// Character catalog (Character GDD v1.0 §3). Cosmetic only. Contract: docs/api/BATTLE_API.md
+// Character catalog (Character GDD v2.0 §3, §4). Cosmetic only. Contract: docs/api/BATTLE_API.md
 import { call } from "@/features/auth/api";
 
 export interface Skill {
@@ -15,7 +15,7 @@ export interface GameCharacter {
   code: string;
   displayName: string;
   title: string;
-  element: "FIRE" | "ICE" | "WIND" | "LIGHT";
+  element: "ICE_LIGHTNING" | "ICE" | "FIRE" | "VIOLET";
   shortBio: string;
   skills: Skill[];
 }
@@ -26,10 +26,10 @@ export const charactersApi = {
 
 // Placeholder look per element until the character art arrives (M7).
 export const ELEMENTS = {
-  FIRE: { icon: "🔥", label: "Lửa", color: "#e4572e" },
+  ICE_LIGHTNING: { icon: "⚡", label: "Băng–Sét", color: "#5fd4ff" },
   ICE: { icon: "❄️", label: "Băng", color: "#4ea8de" },
-  WIND: { icon: "🌪️", label: "Gió", color: "#2ec27e" },
-  LIGHT: { icon: "✨", label: "Ánh sáng", color: "#ffd166" },
+  FIRE: { icon: "🔥", label: "Lửa", color: "#e4572e" },
+  VIOLET: { icon: "🦋", label: "Tím", color: "#a066ff" },
 } as const;
 
 export function skillOf(character: GameCharacter | undefined, type: Skill["type"]) {

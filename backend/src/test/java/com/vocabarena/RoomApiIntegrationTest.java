@@ -163,7 +163,7 @@ class RoomApiIntegrationTest {
         assertEquals("COMMAND_REJECTED", next(guestEvents, "COMMAND_REJECTED").get("eventType"));
 
         String catalog = host.get("/api/v1/characters").body();
-        assertTrue(catalog.contains("\"code\":\"sora\"") && catalog.contains("\"code\":\"stellar_nova\""), catalog);
+        assertTrue(catalog.contains("\"code\":\"sora\"") && catalog.contains("\"code\":\"amethyst_swarm\""), catalog);
 
         host.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
         guest.send("POST", "/api/v1/rooms/current/ready", "{\"ready\":true}");
@@ -181,8 +181,8 @@ class RoomApiIntegrationTest {
         assertEquals(java.util.Set.of(hostResult.get("outcome"), guestResult.get("outcome")),
                 java.util.Set.of("WIN", "LOSE"), "15-15: the faster player wins (GDD §6.3)");
         assertEquals(List.of(), hostResult.get("review"), "nothing to review after 15 correct answers");
-        assertTrue(log.stream().anyMatch(e -> e.contains("\"skillId\":\"phoenix_burst\"")
-                && e.contains("\"vfxKey\":\"phoenix_burst\"")), "Akira's Ultimate with whitelisted keys");
+        assertTrue(log.stream().anyMatch(e -> e.contains("\"skillId\":\"glacial_storm\"")
+                && e.contains("\"vfxKey\":\"glacial_storm\"")), "Akira's Ultimate with whitelisted keys");
         assertTrue(log.stream().anyMatch(e -> e.contains("\"skillId\":\"frost_needle\"")), "Yuna's Basic");
         hostSocket.abort();
         guestSocket.abort();

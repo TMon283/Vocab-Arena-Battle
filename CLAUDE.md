@@ -58,8 +58,6 @@ The MVP roster is original-IP (Character GDD v2.0 §4, ADR-020; codes unchanged)
 - Ren — Flame Fighter (`FIRE`, female) — Blazing Slash / Phoenix Burst.
 - Sora — Violet Butterfly Mage (`VIOLET`, female) — Violet Flutter / Amethyst Swarm.
 
-Until migration V5 is applied, the database still holds the v1.0 themes (Fire/Wind/Light); V5 and the files it affects are listed in ADR-020.
-
 Each character has one Basic and one Ultimate. The third correct answer in a streak triggers Ultimate **instead of** Basic for that answer, then resets the streak to zero. Character assets must be loaded through a validated local manifest/whitelist. Server messages may refer to stable character/skill keys; never execute arbitrary asset paths.
 
 ## 5. Technical operating principles
@@ -88,6 +86,7 @@ Each character has one Basic and one Ultimate. The third correct answer in a str
 6. **Verify:** run relevant formatter, linter, unit/integration tests and build. Do not claim checks passed unless actually run.
 7. **Document:** update API/event contracts, SAD, ADR or Obsidian notes if behavior/architecture changed.
 8. **Report:** summarize changes, commands run, test results, remaining risks and next task.
+9. **Log & track:** update the "Nhật ký làm việc" and "Task theo tuần" tabs of the project Google Sheet as described in §12, both when starting and when finishing the task.
 
 For a large task, work in checkpoints. Do not generate the entire application in one unreviewed pass.
 
@@ -150,5 +149,25 @@ At the end of each implementation task, report:
 2. **Quyết định kỹ thuật** — decisions and rationale.
 3. **Kiểm thử** — exact commands and pass/fail results.
 4. **Chưa hoàn thành / rủi ro** — known gaps.
-5. **Obsidian sync** — notes created/updated or manual copy needed.
+5. **Obsidian sync** — notes created/updated or manual copy needed; "Nhật ký làm việc" and "Task theo tuần" rows updated (§12).
 6. **Bước tiếp theo** — one recommended next task.
+
+## 12. Work log and weekly task sheet
+
+Every task is tracked in the project Google Sheet **"Vocab Arena"**: `https://docs.google.com/spreadsheets/d/1jwEwr97awbtS0A0mvUECFk1OJRVY5AA6ivvwOPA14OQ` (spreadsheet ID `1jwEwr97awbtS0A0mvUECFk1OJRVY5AA6ivvwOPA14OQ`). Use the Google Sheets connector. Two tabs must stay in sync: **"Task theo tuần"** (task status) and **"Nhật ký làm việc"** (work log). Do not write work logs as files in the repository or vault.
+
+**General**
+- Read the header row of each tab before writing; match the existing columns, date format (`dd/mm/yyyy`, UTC+7) and dropdown values from the "Dropdown options" tab. Do not invent new values.
+- Never create, delete, reorder or reformat columns, never edit rows of other tasks/days, and never touch other tabs without the owner's approval.
+- Write in Vietnamese. Record only facts that happened (commands actually run, results actually seen). No secrets or personal data.
+- If the connector is unavailable or a write fails, say so in the report and give the exact row/cell values for the owner to enter by hand.
+
+**"Task theo tuần"** (columns: Mã task, Tuần, Công việc, Hạn hoàn thành, Trạng thái, Ưu tiên, Mã tính năng, Giờ ước tính, Giờ thực tế, Cảnh báo, Ghi chú / Link PR)
+- Before starting, find the row by `Mã task`. If no row matches, do not add one silently: tell the owner and ask.
+- When starting: set `Trạng thái` = `Đang làm`.
+- When finishing: set `Trạng thái` = `Hoàn thành` (or `Chờ review` if the owner must still approve, `Bị chặn` if blocked), fill `Giờ thực tế` if known, and add the branch/commit/PR to `Ghi chú / Link PR` without deleting existing text.
+
+**"Nhật ký làm việc"** (columns: Ngày, Tuần, Loại, Đã làm, Kết quả & việc tiếp theo, Vướng mắc, Link)
+- When starting a task: append one new row after the last filled row — `Ngày` = today, `Tuần` = the task's week from "Task theo tuần", `Loại` = `Làm việc` (or another listed value that fits), `Đã làm` = `[Đang làm] <Mã task> — <goal and short plan>`.
+- When finishing (or stopping/blocked): update that same row, not a new one — `Đã làm` = `<Mã task> — <what was done, files/features changed, test commands and pass/fail>`; `Kết quả & việc tiếp theo` = result + one next task; `Vướng mắc` = risks/blockers (empty if none); `Link` = branch/commit/PR.
+- The completion report (§11) must say that the log row and the task row were updated, or why not.
