@@ -30,7 +30,7 @@ Rooms live in server memory: they close after 15 min idle (OPEN) or 30 min (FULL
 
 ## Realtime
 
-`GET /ws` (WebSocket, M4.4): needs the signed-in session cookie and an `Origin` equal to `FRONTEND_ORIGIN` (403 otherwise, 401 when not signed in). Dev URL `ws://localhost:8080/ws` (`NEXT_PUBLIC_WS_URL`). Server → client only for now; every message is the [[ADR-011-realtime-event-contract|ADR-011]] envelope:
+`GET /ws` (WebSocket, M4.4): needs the signed-in session cookie and an `Origin` listed in `FRONTEND_ORIGIN` (403 otherwise, 401 when not signed in). The browser connects to `/ws` on the page's own origin (Next.js proxies it to the backend, like `/api`) unless `NEXT_PUBLIC_WS_URL` is set. `FRONTEND_ORIGIN` may list several origins, comma-separated. Server → client only for now; every message is the [[ADR-011-realtime-event-contract|ADR-011]] envelope:
 
 ```json
 {"version":1,"eventId":"…","eventType":"ROOM_UPDATED","matchId":null,"sequence":42,

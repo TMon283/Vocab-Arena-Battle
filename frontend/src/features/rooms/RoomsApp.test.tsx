@@ -121,7 +121,7 @@ describe("Private rooms", () => {
       guest: { nickname: "Lửa Đỏ", avatarKey: "avatar-1", ready: true },
     });
     expect(await screen.findByText(/Lửa Đỏ/)).toBeTruthy();
-    expect(FakeSocket.last.url).toBe("ws://localhost:8080/ws");
+    expect(FakeSocket.last.url).toBe(`ws://${window.location.host}/ws`);
   });
 
   it("returns a removed guest to the room form with an explanation", async () => {

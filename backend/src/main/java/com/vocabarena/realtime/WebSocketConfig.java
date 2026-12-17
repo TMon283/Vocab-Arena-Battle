@@ -21,6 +21,6 @@ class WebSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         // The Origin check is what stops other sites from opening a socket with the player's cookie.
-        registry.addHandler(gateway, "/ws").setAllowedOrigins(frontendOrigin);
+        registry.addHandler(gateway, "/ws").setAllowedOrigins(frontendOrigin.trim().split("\\s*,\\s*")); // comma-separated list
     }
 }

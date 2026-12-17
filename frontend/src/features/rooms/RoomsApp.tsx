@@ -12,8 +12,11 @@ import { battleReducer, EMPTY, type BattleState, type Envelope } from "@/feature
 import ResultPanel from "@/features/battle/ResultPanel";
 import { roomsApi, type Player, type RoomView } from "./api";
 
-/** Realtime gateway (ADR-011). Dev: the browser talks to Spring directly; cookies ignore the port. */
-export const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8080/ws";
+/** Realtime gateway (ADR-011). */
+// Default: same origin as the page; Next.js forwards /ws to the backend (next.config.ts).
+export const wsUrl = () =>
+  process.env.NEXT_PUBLIC_WS_URL ??
+  `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws`;
 // shortcut: fixed 2 s reconnect delay, add backoff if many players reconnect at once.
 export const RETRY_MS = 2000;
 
@@ -74,7 +77,7 @@ export default function RoomsApp() {
     let retry: ReturnType<typeof setTimeout>;
     let stopped = false;
     const connect = () => {
-      socket = new WebSocket(WS_URL);
+      socket = new WebSocket(wsUrl());
       socketRef.current = socket;
       socket.onmessage = (message) => {
         const event = JSON.parse(String(message.data)) as Envelope;
