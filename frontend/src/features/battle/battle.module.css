@@ -38,3 +38,91 @@
 .icon {
   font-size: 2.5rem;
 }
+
+/* M7-001 arena: sprite sheets played with steps(), or a generic element effect when no sheet exists. */
+.arena {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  min-height: 10rem;
+}
+
+.sprite {
+  width: 8rem;
+  aspect-ratio: 1 / 2;
+  background: var(--src) 0 0 / calc(var(--frames) * 100%) 100% no-repeat;
+  /* jump-none shows every frame once per cycle; a 1-frame sheet makes this invalid, so it just stays still. */
+  animation: frames var(--duration) steps(var(--frames), jump-none) var(--iterations);
+}
+
+@keyframes frames {
+  to {
+    background-position-x: 100%;
+  }
+}
+
+.fallback {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  font-size: 3rem;
+  border: 3px solid var(--element);
+  box-shadow: 0 0 1rem var(--element);
+}
+
+.fallback.idle {
+  animation: bob 2s ease-in-out infinite;
+}
+.fallback.basic {
+  animation: lunge 0.7s ease-out;
+}
+.fallback.ultimate {
+  animation: burst 1.6s ease-out;
+}
+.fallback.stun {
+  animation: shake 0.5s linear infinite;
+  filter: grayscale(0.8);
+}
+.fallback.hit {
+  animation: hit 0.3s ease-out;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes lunge {
+  40% {
+    transform: translateY(-18px) scale(1.1);
+  }
+}
+@keyframes burst {
+  30% {
+    transform: scale(1.35);
+    box-shadow: 0 0 3rem var(--element);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@keyframes hit {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Reduced motion (BR-017): keep the character, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .sprite,
+  .fallback {
+    animation: none !important;
+  }
+}

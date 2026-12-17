@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { ELEMENTS, type GameCharacter } from "@/features/characters/api";
+import Sprite from "@/features/characters/Sprite";
+import type { SpriteState } from "@/features/characters/sprites";
 import styles from "@/features/practice/practice.module.css";
 import { secondsLeft, type BattleState } from "./battle";
 import CharacterSelect from "./CharacterSelect";
+import arena from "./battle.module.css";
 
 const QUESTIONS = 15; // Battle GDD v1.0: every match has 15 questions
 
@@ -30,7 +33,16 @@ function attackLine(attack: BattleState["attack"], characters: GameCharacter[]) 
   return `${icon} ${who} (${character.displayName}) tung ${attack.ultimate ? "chiêu cuối " : ""}${skill.displayName}!`;
 }
 
-// Placeholder presentation until characters and Phaser arrive (M6/M7): text instead of animations.
+/** What a side's character shows now: stun wins, then its own attack, then the opponent's hit. */
+function spriteState(side: "YOU" | "OPPONENT", battle: BattleState): SpriteState {
+  if (side === "YOU" ? battle.stunEndsAt : battle.opponentStunned) return "stun";
+  const attack = battle.attack;
+  if (!attack) return "idle";
+  if (attack.side === side) return attack.ultimate ? "ultimate" : "basic";
+  return "hit";
+}
+
+// The text line stays for screen readers; the arena shows the same events (M7-001, ADR-020).
 export default function BattleView({
   battle,
   characters,
@@ -76,6 +88,23 @@ export default function BattleView({
       <p className={styles.progress}>
         {opponent}: {battle.opponentCorrect} đúng · {opponentState}
       </p>
+      <div className={arena.arena}>
+        {(["YOU", "OPPONENT"] as const).map((side) => {
+          const code = side === "YOU" ? battle.yourCharacter : battle.opponentCharacter;
+          if (!code) return null;
+          const state = spriteState(side, battle);
+          const character = characters.find((c) => c.code === code);
+          return (
+            <Sprite
+              key={`${side}-${state}-${battle.attack?.seq ?? 0}`}
+              code={code}
+              element={character?.element}
+              state={state}
+              label={`${side === "YOU" ? "Bạn" : "Đối thủ"}: ${character?.displayName ?? code}`}
+            />
+          );
+        })}
+      </div>
       <p role="status" aria-live="polite" className={styles.feedback}>
         {attackLine(battle.attack, characters)}
       </p>

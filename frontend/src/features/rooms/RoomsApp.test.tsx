@@ -283,7 +283,9 @@ describe("Private rooms", () => {
     expect(JSON.parse(socket.sent[0])).toEqual({ type: "CHARACTER_PICK", characterId: "akira" });
     socket.emit("BATTLE_STATE", { ...selecting, yourCharacter: "akira" });
     expect(
-      screen.getByRole("button", { name: /Akira — Ice-Lightning Mage/ }).getAttribute("aria-pressed"),
+      screen
+        .getByRole("button", { name: /Akira — Ice-Lightning Mage/ })
+        .getAttribute("aria-pressed"),
     ).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "LOCK IN" }));
     expect(JSON.parse(socket.sent[1])).toEqual({ type: "CHARACTER_LOCK", characterId: "akira" });
