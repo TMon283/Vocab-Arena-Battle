@@ -9,6 +9,7 @@ import com.vocabarena.battle.domain.MatchResult;
 import com.vocabarena.battle.domain.MatchStatus;
 import com.vocabarena.battle.domain.PlayerSnapshot;
 import com.vocabarena.battle.domain.PlayerStatus;
+import com.vocabarena.battle.domain.Question;
 import com.vocabarena.battle.domain.RejectReason;
 import com.vocabarena.battle.jdbc.MatchRepository;
 import com.vocabarena.character.GameCharacter;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -110,7 +112,8 @@ public class BattleService {
     private static final class ActiveMatch {
         final UUID id = UUID.randomUUID();
         final RoomConfig config;
-        final List<QuizQuestion> questions;
+        final List<QuizQuestion> questions; // original order, as stored (match_questions)
+        final Map<String, List<QuizQuestion>> orders; // ADR-022: what each player sees, in their own order
         final Match match;
         final UUID host;
         final UUID guest;
@@ -122,17 +125,27 @@ public class BattleService {
         volatile Instant startedAt;
 
         ActiveMatch(RoomConfig config, List<QuizQuestion> questions, UUID host, UUID guest,
-                    List<GameCharacter> roster, Instant now) {
+                    List<GameCharacter> roster, Instant now, Random random) {
             this.config = config;
             this.questions = questions;
-            this.match = new Match(BattleConfig.DEFAULT,
-                    questions.stream().map(QuizQuestion::toBattleQuestion).toList(), host.toString(),
-                    guest.toString());
+            this.orders = Map.of(host.toString(), QuestionGenerator.shuffledCopy(questions, random),
+                    guest.toString(), QuestionGenerator.shuffledCopy(questions, random));
+            this.match = new Match(BattleConfig.DEFAULT, battle(orders.get(host.toString())),
+                    battle(orders.get(guest.toString())), host.toString(), guest.toString());
             this.host = host;
             this.guest = guest;
             this.roster = roster.stream().collect(Collectors.toMap(GameCharacter::code, c -> c));
             this.selection = new CharacterSelection(this.roster.keySet(), List.of(host.toString(), guest.toString()),
                     now.plus(CharacterSelection.TIME_LIMIT));
+        }
+
+        private static List<Question> battle(List<QuizQuestion> questions) {
+            return questions.stream().map(QuizQuestion::toBattleQuestion).toList();
+        }
+
+        /** The question a player sees as their {@code number} (1-based). */
+        QuizQuestion question(String playerId, int number) {
+            return orders.get(playerId).get(number - 1);
         }
 
         GameCharacter characterOf(String playerId) {
@@ -178,7 +191,7 @@ public class BattleService {
      * battle begins {@link #COUNTDOWN} after both are locked in.
      */
     public UUID start(UUID host, UUID guest, RoomConfig config, List<QuizQuestion> questions, Instant now) {
-        ActiveMatch active = new ActiveMatch(config, questions, host, guest, characters.findPlayable(), now);
+        ActiveMatch active = new ActiveMatch(config, questions, host, guest, characters.findPlayable(), now, random);
         byAccount.put(host, active);
         byAccount.put(guest, active);
         lastResults.remove(host);
@@ -251,7 +264,7 @@ public class BattleService {
         PlayerSnapshot opponent = active.match.player(active.opponentOf(account).toString());
         QuestionView question = null;
         if (active.match.status() == MatchStatus.IN_PROGRESS && you.status() == PlayerStatus.ANSWERING) {
-            QuizQuestion q = active.questions.get(you.currentQuestion() - 1);
+            QuizQuestion q = active.question(you.playerId(), you.currentQuestion());
             question = new QuestionView(you.currentQuestion(), q.prompt(), q.options(),
                     active.deadlines.get(you.playerId()));
         }
@@ -298,7 +311,7 @@ public class BattleService {
                 }
                 case BattleEvent.QuestionOpened e -> {
                     active.deadlines.put(e.playerId(), e.deadline());
-                    QuizQuestion q = active.questions.get(e.questionNumber() - 1);
+                    QuizQuestion q = active.question(e.playerId(), e.questionNumber());
                     out.add(new Outgoing(UUID.fromString(e.playerId()), "QUESTION_STARTED", active.id,
                             new QuestionView(e.questionNumber(), q.prompt(), q.options(), e.deadline())));
                 }
@@ -367,7 +380,7 @@ public class BattleService {
                 : player.toString().equals(result.winnerId()) ? "WIN" : "LOSE";
         List<ReviewItem> review = you.answers().stream().filter(a -> a.outcome() != AnswerOutcome.CORRECT)
                 .map(a -> {
-                    QuizQuestion q = active.questions.get(a.questionNumber() - 1);
+                    QuizQuestion q = active.question(player.toString(), a.questionNumber());
                     return new ReviewItem(a.questionNumber(), q.prompt(), text(q, a.correctOptionId()),
                             a.selectedOptionId() == null ? null : text(q, a.selectedOptionId()), a.outcome());
                 }).toList();

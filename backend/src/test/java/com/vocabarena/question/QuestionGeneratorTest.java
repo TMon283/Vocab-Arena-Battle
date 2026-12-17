@@ -155,6 +155,28 @@ class QuestionGeneratorTest {
         assertFalse(quiz.get(0).toBattleQuestion().optionIds().isEmpty());
     }
 
+    @Test
+    void shuffledCopyKeepsQuestionsAndIdsButReordersThem() {
+        List<QuizQuestion> quiz = generate(pool(20), TranslationDirection.EN_TO_VI, 5);
+
+        List<QuizQuestion> copy = QuestionGenerator.shuffledCopy(quiz, new Random(6));
+
+        Map<String, QuizQuestion> original = quiz.stream()
+                .collect(Collectors.toMap(QuizQuestion::id, Function.identity()));
+        assertEquals(original.keySet(), copy.stream().map(QuizQuestion::id).collect(Collectors.toSet()));
+        assertFalse(copy.stream().map(QuizQuestion::id).toList().equals(quiz.stream().map(QuizQuestion::id).toList()),
+                "question order changes");
+        boolean anyOptionMoved = false;
+        for (QuizQuestion q : copy) {
+            QuizQuestion o = original.get(q.id());
+            assertEquals(new HashSet<>(o.options()), new HashSet<>(q.options()));
+            assertEquals(o.correctOptionId(), q.correctOptionId());
+            assertEquals(o.prompt(), q.prompt());
+            anyOptionMoved |= !o.options().equals(q.options());
+        }
+        assertTrue(anyOptionMoved, "option order changes");
+    }
+
     // --- helpers ---
 
     static List<QuizQuestion> generate(List<VocabularyItem> pool, TranslationDirection direction, long seed) {

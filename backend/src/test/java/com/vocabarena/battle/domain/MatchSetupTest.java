@@ -5,6 +5,7 @@ import static com.vocabarena.battle.domain.MockQuestions.BOB;
 import static com.vocabarena.battle.domain.MockQuestions.T0;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.List;
@@ -75,6 +76,32 @@ class MatchSetupTest {
 
         assertEquals("q2", lastOpened(alice).questionId());
         assertEquals("q2", lastOpened(bob).questionId());
+    }
+
+    @Test
+    void eachPlayerCanGetTheSameQuestionsInTheirOwnOrder() {
+        List<Question> reversed = new java.util.ArrayList<>(MockQuestions.fifteen());
+        java.util.Collections.reverse(reversed);
+        Match match = new Match(BattleConfig.DEFAULT, MockQuestions.fifteen(), reversed, ALICE, BOB);
+
+        List<BattleEvent> start = match.start(T0);
+        List<BattleEvent> bob = match.submitAnswer("r1", BOB, 1, MockQuestions.correct(15), T0.plusSeconds(1));
+
+        assertEquals(List.of(
+                new BattleEvent.BattleStarted(T0),
+                new BattleEvent.QuestionOpened(ALICE, 1, "q1", T0, T0.plusSeconds(12)),
+                new BattleEvent.QuestionOpened(BOB, 1, "q15", T0, T0.plusSeconds(12))), start);
+        assertTrue(bob.stream().anyMatch(e -> e instanceof BattleEvent.AnswerRecorded a
+                && a.questionId().equals("q15") && a.outcome() == AnswerOutcome.CORRECT), "graded by Bob's question");
+        assertEquals("q14", lastOpened(bob).questionId());
+    }
+
+    @Test
+    void bothPlayersMustGetTheSameQuestionSet() {
+        List<Question> other = new java.util.ArrayList<>(MockQuestions.fifteen());
+        other.set(0, new Question("q99", List.of("w", "x", "y", "z"), "w"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Match(BattleConfig.DEFAULT, MockQuestions.fifteen(), other, ALICE, BOB));
     }
 
     @Test

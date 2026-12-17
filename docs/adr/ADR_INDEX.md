@@ -32,5 +32,6 @@ ADR format: Context · Options · Decision/Recommendation · Consequences · Sta
 | [[ADR-019-2v2-battle\|ADR-019]] | 2v2: 20 questions per player, team ≤ 40, host assigns teams, tie-break = max completion time, round-robin cosmetic target | ✅ Accepted 2026-12-16 | v2.0 |
 | [[ADR-020-roster-and-art-pipeline\|ADR-020]] | New roster themes (Akira Ice-Lightning, Yuna Frost, Ren Flame, Sora Violet) and Blender → sprite → CSS pipeline | ✅ Accepted 2026-12-16 | v2.0 |
 | [[ADR-021-flashcard-scheduler\|ADR-021]] | Flashcards for accounts, `interval-v1` scheduler | ✅ Accepted 2026-12-16 | v2.0 |
+| [[ADR-022-per-player-question-order\|ADR-022]] | Same question set, per-player order of questions and options | ✅ Accepted 2026-12-17 | v2.0 |
 
 Rules: do not change a GDD rule without a new ADR and owner approval. Superseded ADRs are kept and marked, never deleted. Mobile ADRs (`ADR-MOB-*`) live only in `docs/archive/mobile-v2/adr/` as input; they are not part of this index ([[ADR-018-web-v2-scope-and-source-of-truth|ADR-018]]).

@@ -33,8 +33,8 @@ Never silently alter GDD rules. If a change is necessary, create an ADR under `d
 ## 3. Fixed gameplay rules
 
 - 1v1 and 2v2 private quiz battles.
-- 1v1: both players receive the same 15 questions in the same order.
-- 2v2 (ADR-019): 4 players, 2 teams of 2. All four receive the same **20 questions per player** in the same order and each answers all 20 independently (never split between teammates). Team score = sum of both members, **max 40**. Tie → lower `max(member completion times)` wins; exact tie = draw. Host assigns teams; server enforces 2 per team. Attack target = round-robin between the two opponents, presentation only.
+- 1v1: both players receive the same 15 questions; each gets their own order of questions and options (ADR-022).
+- 2v2 (ADR-019): 4 players, 2 teams of 2. All four receive the same **20 questions per player** (own order, ADR-022) and each answers all 20 independently (never split between teammates). Team score = sum of both members, **max 40**. Tie → lower `max(member completion times)` wins; exact tie = draw. Host assigns teams; server enforces 2 per team. Attack target = round-robin between the two opponents, presentation only.
 - Each question has four multiple-choice options.
 - Maximum 12 seconds per question; the configured limit cannot change mid-match.
 - Each player progresses independently.

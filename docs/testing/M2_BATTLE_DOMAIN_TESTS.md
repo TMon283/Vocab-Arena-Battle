@@ -28,7 +28,7 @@ All time is passed in by the caller, so tests are deterministic. Every state cha
 
 | AC | Criterion | Test(s) |
 |---|---|---|
-| 1 | Same 15 questions, same order | `MatchSetupTest.startOpensQuestionOneForBothPlayers…`, `…bothPlayersAnswerTheSameQuestionsInTheSameOrder` |
+| 1 | Same 15 questions; per-player order since ADR-022 | `MatchSetupTest.startOpensQuestionOneForBothPlayers…`, `…eachPlayerCanGetTheSameQuestionsInTheirOwnOrder`, `…bothPlayersMustGetTheSameQuestionSet` |
 | 2 | Independent progress and timers | `WrongAnswerAndTimeoutTest.deadlineIsMeasuredFromWhenThatPlayerOpenedTheQuestion`, `…penaltiesAndAttacksOfOnePlayerNeverBlockTheOpponent` |
 | 3 | Exactly 4 options, exactly one correct | `MatchSetupTest.matchRequiresFourOptionsPerQuestion`, `…questionRequiresCorrectOptionToBeOneOfItsOptions`, `…questionRejectsDuplicateOptionIds` |
 | 4 | Correct = +1 and Basic Attack | `ScoringAndStreakTest.correctAnswerScoresOneTriggersBasicAttack…` |

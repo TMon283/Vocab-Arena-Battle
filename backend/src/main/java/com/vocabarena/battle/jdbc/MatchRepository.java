@@ -62,19 +62,30 @@ public class MatchRepository {
                     .param("character", characters.get(p.playerId()))
                     .update();
             for (BattleEvent.AnswerRecorded a : p.answers()) {
+                // ADR-022: players answer in their own order; store against the original question number
+                int number = numberOf(questions, a.questionId());
                 jdbc.sql("""
                                 INSERT INTO match_answers (match_id, account_id, question_number, outcome, selected_text,
                                                            answer_time_ms)
                                 VALUES (:match, :account, :number, :outcome, :selected, :ms)
                                 """)
-                        .param("match", matchId).param("account", account).param("number", a.questionNumber())
+                        .param("match", matchId).param("account", account).param("number", number)
                         .param("outcome", a.outcome().name())
                         .param("selected", a.selectedOptionId() == null ? null
-                                : text(questions.get(a.questionNumber() - 1), a.selectedOptionId()), Types.VARCHAR)
+                                : text(questions.get(number - 1), a.selectedOptionId()), Types.VARCHAR)
                         .param("ms", a.answerTime().toMillis())
                         .update();
             }
         }
+    }
+
+    private static int numberOf(List<QuizQuestion> questions, String questionId) {
+        for (int i = 0; i < questions.size(); i++) {
+            if (questions.get(i).id().equals(questionId)) {
+                return i + 1;
+            }
+        }
+        throw new IllegalArgumentException("answer to unknown question " + questionId);
     }
 
     private static OffsetDateTime utc(Instant instant) {

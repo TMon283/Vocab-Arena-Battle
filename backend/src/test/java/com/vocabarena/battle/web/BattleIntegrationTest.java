@@ -1,6 +1,7 @@
 package com.vocabarena.battle.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,6 +21,8 @@ import com.vocabarena.vocabulary.VocabularyItem;
 import com.vocabarena.vocabulary.jdbc.VocabularyRepository;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -64,10 +67,13 @@ class BattleIntegrationTest {
 
         Map<String, List<String>> meanings = vocabulary.findPublished("test-fixture", CefrLevel.A1).stream()
                 .collect(Collectors.toMap(VocabularyItem::english, VocabularyItem::vietnameseMeanings));
+        Map<UUID, List<String>> seen = Map.of(host, new ArrayList<>(), guest, new ArrayList<>());
         for (int n = 1; n <= 15; n++) {
-            answer(host, n, meanings, true);
-            answer(guest, n, meanings, n != 7); // one wrong answer: 3 s stun, then question 8
+            seen.get(host).add(answer(host, n, meanings, true));
+            seen.get(guest).add(answer(guest, n, meanings, n != 7)); // one wrong answer: 3 s stun, then question 8
         }
+        assertEquals(new HashSet<>(seen.get(host)), new HashSet<>(seen.get(guest)), "ADR-022: same question set");
+        assertNotEquals(seen.get(host), seen.get(guest), "ADR-022: each player has their own order");
 
         waitUntil(() -> rooms.current(host).state() == Room.State.AFTER_MATCH);
         UUID matchId = jdbc.sql("SELECT m.id FROM matches m JOIN match_players p ON p.match_id = m.id "
@@ -86,8 +92,8 @@ class BattleIntegrationTest {
         assertEquals(Room.State.IN_MATCH, rooms.ready(guest, true).state(), "rematch in the same room");
     }
 
-    /** Waits for the player's question {@code n}, then picks the right (or a wrong) option by its text. */
-    private void answer(UUID account, int n, Map<String, List<String>> meanings, boolean right) throws Throwable {
+    /** Waits for question {@code n}, picks the right (or a wrong) option by its text; returns the prompt. */
+    private String answer(UUID account, int n, Map<String, List<String>> meanings, boolean right) throws Throwable {
         waitUntil(() -> battles.snapshot(account).map(s -> s.status() == MatchStatus.IN_PROGRESS
                 && s.yourStatus() == PlayerStatus.ANSWERING && s.question().number() == n).orElse(false));
         BattleService.QuestionView q = battles.snapshot(account).orElseThrow().question();
@@ -96,6 +102,7 @@ class BattleIntegrationTest {
         QuizOption pick = q.options().stream().filter(o -> correct.contains(o.text()) == right).findFirst()
                 .orElseThrow();
         battles.submit(account, UUID.randomUUID().toString(), n, pick.id());
+        return q.prompt();
     }
 
     private UUID player(String nickname) {

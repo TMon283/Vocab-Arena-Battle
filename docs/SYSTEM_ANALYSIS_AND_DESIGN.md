@@ -24,7 +24,7 @@
 
 # 1. Executive Summary
 
-Vocab Arena is a responsive web game (desktop and mobile browser) for learning English vocabulary, for users aged 10–18. The product combines multiple-choice vocabulary practice with an anime-inspired battle presentation in private 1v1 and 2v2 rooms, plus solo practice and flashcards. In 1v1, two players receive the same 15-question set in the same order, but answer independently; in 2v2, all four players each answer the same 20 questions and the team score is the sum of both members (maximum 40). Correct answers trigger the selected character's Basic Attack, or Ultimate when the answer completes a streak of three correct answers. An incorrect answer or timeout gives no point, resets the streak and applies a three-second stun. The player with more correct answers wins. If correct counts tie, the lower server-measured completion time wins; if that also ties, the match is a draw.
+Vocab Arena is a responsive web game (desktop and mobile browser) for learning English vocabulary, for users aged 10–18. The product combines multiple-choice vocabulary practice with an anime-inspired battle presentation in private 1v1 and 2v2 rooms, plus solo practice and flashcards. In 1v1, two players receive the same 15-question set, each in their own order of questions and options (ADR-022), and answer independently; in 2v2, all four players each answer the same 20 questions and the team score is the sum of both members (maximum 40). Correct answers trigger the selected character's Basic Attack, or Ultimate when the answer completes a streak of three correct answers. An incorrect answer or timeout gives no point, resets the streak and applies a three-second stun. The player with more correct answers wins. If correct counts tie, the lower server-measured completion time wins; if that also ties, the match is a draw.
 
 The battle animation is presentation, not combat simulation: there is no HP/KO victory condition and no character stat advantage. Character identity comes from art direction, animation, VFX, SFX and skill presentation. The roster is the original character set in Character System v2.0: Akira (Ice-Lightning Mage), Yuna (Frost Mage), Ren (Flame Fighter), Sora (Violet Butterfly Mage).
 
@@ -53,7 +53,7 @@ The battle animation is presentation, not combat simulation: there is no HP/KO v
 | ID | Rule |
 |---|---|
 | BR-001 | 1v1 and 2v2 real-time quiz battle in private rooms |
-| BR-002 | 1v1: 15 questions per player, same questions and order for both players (2v2: BR-018) |
+| BR-002 | 1v1: 15 questions per player, the same questions for both players; each player gets their own order of questions and options (ADR-022; 2v2: BR-018) |
 | BR-003 | Four multiple-choice options per question |
 | BR-004 | Maximum 12 seconds per question (configurable between matches, immutable during a match) |
 | BR-005 | Correct answer = +1 correct; trigger Basic Attack unless the answer completes a three-correct streak |
@@ -69,7 +69,7 @@ The battle animation is presentation, not combat simulation: there is no HP/KO v
 | BR-015 | Animation/VFX never blocks question progression or changes authoritative battle state |
 | BR-016 | A hit reaction caused by an opponent is visual only and must not stun or block answering |
 | BR-017 | Provide reduced-motion settings and avoid gore, intense flashing and age-inappropriate character presentation |
-| BR-018 | 2v2: four players in two teams of two; all four receive the same 20 questions in the same order and **each answers all 20 independently** (never split between teammates) |
+| BR-018 | 2v2: four players in two teams of two; all four receive the same 20 questions (each in their own order, ADR-022) and **each answers all 20 independently** (never split between teammates) |
 | BR-019 | 2v2: team score = sum of both members' correct answers, maximum 40; streak, Ultimate and stun stay per player |
 | BR-020 | 2v2: higher team score wins; tie → lower `max(member completion times)` wins; exact tie = draw (ADR-019) |
 | BR-021 | 2v2: the host assigns teams; server enforces 2 per team; frozen at match start |
@@ -686,7 +686,7 @@ Do not create public leaderboards exposing sensitive child information. Use pseu
 ## 15.2 Integration tests
 
 - Two players join same room.
-- Both receive same question IDs/order.
+- Both receive the same question IDs, each in their own order (ADR-022).
 - Player A can progress while Player B is still answering.
 - Wrong answer applies 3-second stun only to that player.
 - Opponent hit reaction does not lock input.

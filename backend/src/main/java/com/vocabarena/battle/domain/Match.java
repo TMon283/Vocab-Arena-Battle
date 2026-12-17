@@ -18,7 +18,6 @@ import java.util.Set;
 public final class Match {
 
     private final BattleConfig config;
-    private final List<Question> questions;
     private final Map<String, PlayerState> players = new LinkedHashMap<>();
     private MatchStatus status = MatchStatus.CREATED;
     private Instant startedAt;
@@ -26,6 +25,27 @@ public final class Match {
     private MatchResult result;
 
     public Match(BattleConfig config, List<Question> questions, String playerA, String playerB) {
+        this(config, questions, questions, playerA, playerB);
+    }
+
+    /** ADR-022: each player answers the same questions in their own order (and their own option order). */
+    public Match(BattleConfig config, List<Question> questionsA, List<Question> questionsB, String playerA,
+                 String playerB) {
+        validate(config, questionsA);
+        validate(config, questionsB);
+        if (!new HashSet<>(questionsA.stream().map(Question::id).toList())
+                .equals(new HashSet<>(questionsB.stream().map(Question::id).toList()))) {
+            throw new IllegalArgumentException("both players must get the same question set");
+        }
+        if (playerA.equals(playerB)) {
+            throw new IllegalArgumentException("a match needs two different players");
+        }
+        this.config = config;
+        players.put(playerA, new PlayerState(playerA, questionsA));
+        players.put(playerB, new PlayerState(playerB, questionsB));
+    }
+
+    private static void validate(BattleConfig config, List<Question> questions) {
         if (questions.size() != config.questionCount()) {
             throw new IllegalArgumentException("expected " + config.questionCount() + " questions");
         }
@@ -34,13 +54,6 @@ public final class Match {
                 throw new IllegalArgumentException(q.id() + " must have " + config.optionsPerQuestion() + " options");
             }
         }
-        if (playerA.equals(playerB)) {
-            throw new IllegalArgumentException("a match needs two different players");
-        }
-        this.config = config;
-        this.questions = List.copyOf(questions);
-        players.put(playerA, new PlayerState(playerA));
-        players.put(playerB, new PlayerState(playerB));
     }
 
     public synchronized List<BattleEvent> start(Instant now) {
@@ -94,7 +107,7 @@ public final class Match {
         if (questionNumber != p.questionNumber) {
             return reject(events, playerId, questionNumber, requestId, RejectReason.NOT_CURRENT_QUESTION);
         }
-        Question q = questions.get(p.questionNumber - 1);
+        Question q = p.questions.get(p.questionNumber - 1);
         if (!q.optionIds().contains(optionId)) {
             return reject(events, playerId, questionNumber, requestId, RejectReason.UNKNOWN_OPTION);
         }
@@ -166,7 +179,7 @@ public final class Match {
             while (changed) {
                 changed = false;
                 if (p.status == PlayerStatus.ANSWERING && now.isAfter(p.deadline)) {
-                    Question q = questions.get(p.questionNumber - 1);
+                    Question q = p.questions.get(p.questionNumber - 1);
                     record(p, q, AnswerOutcome.TIMEOUT, null, p.deadline, events);
                     p.timeoutCount++;
                     penalize(p, p.deadline, events);
@@ -194,7 +207,7 @@ public final class Match {
     }
 
     private boolean isLastQuestion(PlayerState p) {
-        return p.questionNumber == questions.size();
+        return p.questionNumber == p.questions.size();
     }
 
     private void complete(PlayerState p, Instant at, List<BattleEvent> events) {
@@ -236,11 +249,13 @@ public final class Match {
         p.questionNumber = number;
         p.openedAt = openedAt;
         p.deadline = openedAt.plus(config.answerTime());
-        events.add(new BattleEvent.QuestionOpened(p.id, number, questions.get(number - 1).id(), openedAt, p.deadline));
+        events.add(new BattleEvent.QuestionOpened(p.id, number, p.questions.get(number - 1).id(), openedAt,
+                p.deadline));
     }
 
     private static final class PlayerState {
         final String id;
+        final List<Question> questions;
         final List<BattleEvent.AnswerRecorded> answers = new ArrayList<>();
         final Set<String> processedRequests = new HashSet<>();
         PlayerStatus status = PlayerStatus.ANSWERING;
@@ -258,8 +273,9 @@ public final class Match {
         int basicCount;
         int ultimateCount;
 
-        PlayerState(String id) {
+        PlayerState(String id, List<Question> questions) {
             this.id = id;
+            this.questions = List.copyOf(questions);
         }
     }
 }

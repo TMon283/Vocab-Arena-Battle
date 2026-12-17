@@ -89,6 +89,22 @@ public final class QuestionGenerator {
         return new QuizQuestion(id, target.id(), direction, prompt, options, correctId);
     }
 
+    /**
+     * ADR-022: the same questions in a fresh order, each with its options in a fresh order. Ids are kept, so grading
+     * and storage still refer to the original question and option.
+     */
+    public static List<QuizQuestion> shuffledCopy(List<QuizQuestion> questions, Random random) {
+        List<QuizQuestion> out = new ArrayList<>();
+        for (QuizQuestion q : questions) {
+            List<QuizOption> options = new ArrayList<>(q.options());
+            Collections.shuffle(options, random);
+            out.add(new QuizQuestion(q.id(), q.vocabularyItemId(), q.direction(), q.prompt(), options,
+                    q.correctOptionId()));
+        }
+        Collections.shuffle(out, random);
+        return out;
+    }
+
     /** The text a word contributes as an answer option in this direction. */
     private static String display(VocabularyItem item, TranslationDirection direction) {
         return direction == TranslationDirection.EN_TO_VI ? item.vietnameseMeanings().get(0) : item.english();

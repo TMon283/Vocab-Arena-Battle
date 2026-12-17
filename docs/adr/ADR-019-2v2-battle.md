@@ -13,7 +13,7 @@ source: repo/docs/adr/ADR-019-2v2-battle.md
 
 ## Decision (owner, 2026-12-16)
 **Questions and scoring (from MOB-006)**
-- 4 players, 2 teams of 2. All four get the **same 20 questions in the same order**, and **each player answers all 20 independently**: 80 answer opportunities, team score = sum of both members' correct answers, **maximum 40**. Teammates never split a set.
+- 4 players, 2 teams of 2. All four get the **same 20 questions** (each in their own order, [[ADR-022-per-player-question-order|ADR-022]]), and **each player answers all 20 independently**: 80 answer opportunities, team score = sum of both members' correct answers, **maximum 40**. Teammates never split a set.
 - 1v1 stays at 15 questions. Everything else is the 1v1 rule set: 4 options, 12 s fixed per question, +1 per correct answer, wrong/timeout = 0 + streak reset + 3 s stun **for that player only**, each player has their own streak and Ultimate.
 
 **Teams, tie-break, target (from MOB-005)**
