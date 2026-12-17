@@ -20,11 +20,11 @@ On 2026-12-16 the owner sent turnaround sheets for the four original characters 
 | `ren` | Flame Fighter | F | `FIRE` | `FIGHTER` | Blazing Slash `blazing_slash` / Phoenix Burst `phoenix_burst` (moved from Akira) |
 | `sora` | Violet Butterfly Mage | F | `VIOLET` | `MAGE` | **Violet Flutter** `violet_flutter` / **Amethyst Swarm** `amethyst_swarm` (new) |
 
-Enum codes, archetypes and the four new skill names were proposed by Claude in the design ([[2026-12-16-web-v2-design]] §7); the owner may rename them before the V5 migration is written.
+Enum codes, archetypes and the four new skill names were proposed by Claude in the design ([[2026-12-16-web-v2-design]] §7) and **confirmed by the owner on 2026-12-17** (M6-002).
 
 - Character codes `akira/yuna/ren/sora` stay stable, so locked characters in old matches remain valid.
 - Elements are a visual label only: **no counters, no stats, no advantage**. Mirror picks allowed.
-- The turnaround sheets are the design reference. The Blender models already made are **kept as they are**; there is no clause requiring outfit changes.
+- The turnaround sheets are the 3D modelling reference; UI and marketing use the single character illustrations. No character model exists yet (the earlier attempt was discarded on 2026-12-17).
 - **Art pipeline:** model in Blender (toon shading + Line Art outline) → render each animation state to a sprite sheet → strip/atlas PNG/WebP → played with CSS `steps()` / Web Animations API. No Phaser, no canvas engine.
 - The client maps keys to files only through a whitelisted manifest with a generic fallback (SAD FR-CHAR-007/008 unchanged).
 - Minimum states for MVP: Idle, Basic, Ultimate, Stun, Hit; missing states (Intro, Victory, Defeat, Draw) fall back to Idle.
@@ -36,7 +36,7 @@ Enum codes, archetypes and the four new skill names were proposed by Claude in t
 ## Consequences (code phase, not this change)
 - Migration **V5** (never edit V1–V4): widen the `element` CHECK to include `ICE_LIGHTNING`, `VIOLET`; update title/archetype/short_bio/element of `akira`, `ren`, `sora`; move `blazing_slash` and `phoenix_burst` to `ren` with `ren_*` animation/sfx keys; delete `gale_dash`, `tempest_spiral`, `lumen_shot`, `stellar_nova`; insert the four new skills.
 - Must change with it: `frontend/src/features/characters/api.ts` (element enum + labels), `RoomsApp.test.tsx`, `RoomApiIntegrationTest.java` (asserts `stellar_nova` and Akira's `phoenix_burst`), `docs/api/BATTLE_API.md`.
-- **Open risks:** (1) outfits versus a 10–18 audience — `CLAUDE.md` §9, SAD BR-017 and Character GDD Pillar D still require age-appropriate art; the legal/safety review ([[ADR_INDEX|ADR-008]]) may require changes before release. (2) Provenance of the reference images (possibly AI-generated) stays on the risk list. (3) The Blender folder `asset/characters/Yuna` contains the violet-witch design, which is now **Sora** — confirm the folder name.
+- **Open risks:** (1) outfits versus a 10–18 audience — `CLAUDE.md` §9, SAD BR-017 and Character GDD Pillar D still require age-appropriate art; the legal/safety review ([[ADR_INDEX|ADR-008]]) may require changes before release. (2) Provenance of the reference images (possibly AI-generated) stays on the risk list. (3) The earlier violet-witch Blender model was a failed attempt and is discarded (owner, 2026-12-17); no character model has been started yet.
 
 ## Status
-**Accepted by the owner on 2026-12-16** (skill names and enum codes: Claude's proposal, open to renaming before V5).
+**Accepted by the owner on 2026-12-16**; skill names and enum codes confirmed 2026-12-17.

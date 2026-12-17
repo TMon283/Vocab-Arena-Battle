@@ -129,7 +129,7 @@ Không lưu `damage`, `criticalRate`, `attackSpeed`, `cooldownReduction` hoặc 
 
 # 4. Character Roster v2.0
 
-Theo [[ADR-020-roster-and-art-pipeline|ADR-020]]. `code` giữ nguyên từ v1.0 để các trận cũ vẫn hợp lệ. Tên 4 chiêu mới (Akira, Sora) và mã `element` là đề xuất của Claude, chủ dự án có thể đổi trước khi viết migration V5. Ảnh tham chiếu: `docs/archive/mobile-v2/art/<code>_*.png`. Các model Blender đã làm được giữ nguyên.
+Theo [[ADR-020-roster-and-art-pipeline|ADR-020]]. `code` giữ nguyên từ v1.0 để các trận cũ vẫn hợp lệ. Tên 4 chiêu mới (Akira, Sora) và mã `element` là đề xuất của Claude, chủ dự án có thể đổi trước khi viết migration V5. Ảnh tham chiếu: `docs/archive/mobile-v2/art/<code>_*.png`. Ảnh turnaround dùng để dựng model 3D; giao diện và trang giới thiệu dùng ảnh minh hoạ đơn của từng nhân vật. Chưa có model Blender nào (bản thử trước đã bị loại 17/12/2026).
 
 | `code` | Danh hiệu | Giới tính | `element` | `archetype` | Basic | Ultimate |
 |---|---|---|---|---|---|---|
@@ -774,10 +774,10 @@ Character System v2.0 được xem là đạt yêu cầu khi:
 
 ## Còn mở
 
-1. Tên 4 chiêu mới và mã `element` (đề xuất của Claude) — chủ dự án xác nhận trước V5.
-2. Thư mục Blender `asset/characters/Yuna` đang chứa thiết kế phù thủy tím, theo roster mới là **Sora** — cần xác nhận lại tên.
-3. Kiểm tra trùng tên/IP cho tên nhân vật và chiêu.
-4. Rà soát trang phục theo lứa tuổi (§4.5).
+1. Kiểm tra trùng tên/IP cho tên nhân vật và chiêu.
+2. Rà soát trang phục theo lứa tuổi (§4.5).
+
+Đã chốt 17/12/2026: tên 4 chiêu mới và mã `ICE_LIGHTNING` / `VIOLET` giữ như §4; model Blender phù thủy tím cũ bị loại bỏ, chưa bắt đầu dựng model nào.
 
 ---
 
